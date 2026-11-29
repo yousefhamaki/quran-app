@@ -144,6 +144,27 @@ export default function Reader() {
     if (status === 'ok' && playing && (playing.surah === surahNumber || tail.includes(playing.surah))) scrollTo(playing.ayah, true, playing.surah);
   }, [playing?.surah, playing?.ayah, status, surahNumber, scrollTo]);
 
+  // Safety net for the audio rolling into another surah while this screen shows the one that was playing: the app-wide
+  // follow (in the root layout) normally moves the screen; if it has not done so shortly after, move it here.
+  const shownSurah = useRef(surahNumber);
+  shownSurah.current = surahNumber;
+  const tailRef = useRef(tail);
+  tailRef.current = tail;
+  const lastPlaying = useRef<number | null>(playing?.surah ?? null);
+  useEffect(() => {
+    const prev = lastPlaying.current;
+    lastPlaying.current = playing?.surah ?? null;
+    if (!playing || prev === null || prev === playing.surah) return;
+    const wasHere = prev === shownSurah.current || tailRef.current.includes(prev);
+    const isHere = playing.surah === shownSurah.current || tailRef.current.includes(playing.surah);
+    if (!wasHere || isHere) return;
+    const target = playing.surah;
+    const timer = setTimeout(() => {
+      if (shownSurah.current !== target) router.replace({ pathname: '/surah/[id]', params: { id: String(target) } });
+    }, 1500);
+    return () => clearTimeout(timer);
+  }, [playing?.surah]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const playAyah = (s: number, n: number) => {
     if (playing?.surah === s && playing.ayah === n) toggle();
     else play(s, n);
