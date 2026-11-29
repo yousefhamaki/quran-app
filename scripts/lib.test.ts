@@ -799,3 +799,35 @@ test('folders: rename keeps names unique; normalize repairs bad data', () => {
   assert.deepEqual(n, { folders: [{ id: 'x', name: 'Z' }], assign: { '1:1': 'x' } });
   assert.deepEqual(normalizeFolders(null), EMPTY_FOLDERS);
 });
+
+// ---------------------------------------------------------------- tajweed lessons
+
+import { GROUPS, LESSONS, lessonsOf, searchLessons } from '../mobile/src/lib/tajweed-lessons.ts';
+import { TAJWEED_RULES } from '../mobile/src/lib/tajweed.ts';
+
+test('tajweed lessons: every lesson is complete and sits in a real group', () => {
+  assert.ok(LESSONS.length >= 15);
+  assert.equal(new Set(LESSONS.map(l => l.id)).size, LESSONS.length);
+  for (const l of LESSONS) {
+    assert.ok(GROUPS.some(g => g.id === l.group), l.id);
+    for (const f of [l.ar, l.en, l.whenAr, l.whenEn, l.howAr, l.howEn, l.example.word]) assert.ok(f && f.trim(), l.id);
+    assert.ok(l.example.surah >= 1 && l.example.surah <= 114 && l.example.ayah >= 1, l.id);
+  }
+  for (const g of GROUPS) assert.ok(lessonsOf(g.id).length > 0, g.id);
+});
+
+test('tajweed lessons: colours match the reader and every coloured rule has a lesson', () => {
+  const known = new Set(TAJWEED_RULES.map(r => r.cls));
+  for (const l of LESSONS) if (l.cls) assert.ok(known.has(l.cls), `${l.id} uses unknown class ${l.cls}`);
+  // slnt (a silent letter) is shown by colour only; every other coloured rule is taught.
+  const taught = new Set(LESSONS.map(l => l.cls));
+  for (const r of TAJWEED_RULES) if (r.cls !== 'slnt') assert.ok(taught.has(r.cls), `no lesson for ${r.cls}`);
+});
+
+test('tajweed lessons: search by Arabic, English or letter', () => {
+  assert.equal(searchLessons('').length, LESSONS.length);
+  assert.ok(searchLessons('القلقله').some(l => l.id === 'qalqalah'));
+  assert.ok(searchLessons('iqlab').some(l => l.id === 'iqlab'));
+  assert.ok(searchLessons('ghunnah').length >= 3);
+  assert.equal(searchLessons('zzzzzz').length, 0);
+});
