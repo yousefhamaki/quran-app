@@ -16,8 +16,8 @@ export type FeatureTarget =
   | { kind: 'downloads' }
   /** The player sheet (repeat, pause, speed, sleep…); the general settings when nothing is playing. */
   | { kind: 'player' }
-  | { kind: 'account' }
-  | { kind: 'setup' };
+  | { kind: 'setup' }
+  | { kind: 'privacy' };
 
 export interface Feature {
   id: string;
@@ -87,7 +87,7 @@ export const FEATURES: Feature[] = [
   // ---- App
   { id: 'theme', ar: 'المظهر (فاتح / داكن)', en: 'Theme (light / dark)', hintAr: 'الوضع الداكن والفاتح', hintEn: 'Light or dark mode', keywords: 'theme dark light mode night مظهر داكن فاتح ليلي', target: { kind: 'settings' } },
   { id: 'language', ar: 'اللغة', en: 'Language', hintAr: 'العربية أو الإنجليزية', hintEn: 'Arabic or English', keywords: 'language arabic english لغة عربي إنجليزي', target: { kind: 'settings' } },
-  { id: 'account', ar: 'الحساب والمزامنة', en: 'Account and sync', hintAr: 'احفظ تقدمك على كل أجهزتك', hintEn: 'Keep your progress on all your devices', keywords: 'account login sync backup حساب تسجيل مزامنة نسخ', target: { kind: 'account' } },
+  { id: 'privacy', ar: 'سياسة الخصوصية', en: 'Privacy policy', hintAr: 'بلا حساب ولا إعلانات ولا تتبع', hintEn: 'No account, no ads, no tracking', keywords: 'privacy policy data خصوصية سياسة بيانات', target: { kind: 'privacy' } },
   { id: 'setup', ar: 'دليل البدء', en: 'Setup guide', hintAr: 'اللغة والقارئ والمواقيت والهدف', hintEn: 'Language, reciter, prayer times and goal', keywords: 'setup guide onboarding welcome start إعداد دليل بدء ترحيب', target: { kind: 'setup' } },
 ];
 

@@ -1,7 +1,8 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { ArrowDownToLine, Highlighter, ArrowRight, Bookmark, CalendarDays, CircleDot, GraduationCap, HandHeart, Star, Languages, Search, SlidersHorizontal, Sparkles, UserRound, Volume2, X } from 'lucide-react-native';
+import * as Linking from 'expo-linking';
+import { ArrowDownToLine, Highlighter, ArrowRight, Bookmark, CalendarDays, CircleDot, GraduationCap, HandHeart, ShieldCheck, Star, Languages, Search, SlidersHorizontal, Sparkles, Volume2, X } from 'lucide-react-native';
 import { AppHeader } from '@/components/app-header';
 import { BookmarksPanel } from '@/components/bookmarks-panel';
 import { QueueSheet } from '@/components/sheets/queue-sheet';
@@ -9,6 +10,7 @@ import { Icon } from '@/components/ui/icon';
 import { Input } from '@/components/ui/input';
 import { Text } from '@/components/ui/text';
 import { cn } from '@/lib/utils';
+import { PRIVACY_POLICY_URL } from '@/lib/links';
 import { searchFeatures, type Feature } from '@/lib/features';
 import { annotationList, type HighlightColor } from '@/lib/study';
 import { useLibrary } from '@/context/library';
@@ -62,7 +64,7 @@ export default function MoreScreen() {
   const [showNotes, setShowNotes] = useState(false);
   const { byNumber } = useSurahs();
   const { playing } = usePlayer();
-  const { setSettingsOpen, setSettingsScope, setAccountOpen, setPlayerOpen, setSetupOpen } = useUI();
+  const { setSettingsOpen, setSettingsScope, setPlayerOpen, setSetupOpen } = useUI();
   const [query, setQuery] = useState('');
   const [showBookmarks, setShowBookmarks] = useState(false);
   const [queueOpen, setQueueOpen] = useState(false);
@@ -85,8 +87,8 @@ export default function MoreScreen() {
       case 'mushafSettings': openMushaf(); break;
       case 'downloads': setQueueOpen(true); break;
       case 'player': openPlayer(); break;
-      case 'account': setAccountOpen(true); break;
       case 'setup': setSetupOpen(true); break;
+      case 'privacy': void Linking.openURL(PRIVACY_POLICY_URL); break;
     }
   };
 
@@ -148,8 +150,8 @@ export default function MoreScreen() {
             <Group title={t('moreApp')}>
               <Row icon={SlidersHorizontal} title={t('moreSettings')} hint={t('moreSettingsHint')} onPress={openGeneral} />
               <Row icon={Languages} title={t('moreMushaf')} hint={t('moreMushafHint')} onPress={openMushaf} />
-              <Row icon={UserRound} title={t('moreAccount')} hint={t('moreAccountHint')} onPress={() => setAccountOpen(true)} />
-              <Row icon={Sparkles} title={t('moreSetup')} hint={t('moreSetupHint')} onPress={() => setSetupOpen(true)} last />
+              <Row icon={Sparkles} title={t('moreSetup')} hint={t('moreSetupHint')} onPress={() => setSetupOpen(true)} />
+              <Row icon={ShieldCheck} title={t('morePrivacy')} hint={t('morePrivacyHint')} onPress={() => void Linking.openURL(PRIVACY_POLICY_URL)} last />
             </Group>
           </>
         )}
