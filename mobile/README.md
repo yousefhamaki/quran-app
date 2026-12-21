@@ -30,7 +30,7 @@ npm run web          # quick UI preview in a browser (audio + layout; offline do
 npm run android      # build & run on a connected Android device / emulator (expo run:android)
 ```
 
-Optional account sync: copy `.env.example` to `.env`, set `EXPO_PUBLIC_API_URL` to a URL the **phone** can reach (e.g. `http://192.168.1.10:4000/api` on the same Wi-Fi, or your deployed backend).
+The app has no accounts: bookmarks, progress and settings stay on the device.
 
 ## Build an Android APK for Diawi
 

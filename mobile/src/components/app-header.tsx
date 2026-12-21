@@ -1,11 +1,10 @@
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ChevronLeft, Settings as SettingsIcon, UserRound } from 'lucide-react-native';
+import { ChevronLeft, Settings as SettingsIcon } from 'lucide-react-native';
 import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
 import { cn } from '@/lib/utils';
-import { useAuth } from '@/context/auth';
 import { useSettings } from '@/context/settings';
 import { useUI } from '@/context/ui';
 
@@ -20,8 +19,7 @@ interface Props {
 export function AppHeader({ title, subtitle, quranTitle, onBack }: Props) {
   const insets = useSafeAreaInsets();
   const { t } = useSettings();
-  const { user } = useAuth();
-  const { setSettingsOpen, setAccountOpen } = useUI();
+  const { setSettingsOpen } = useUI();
 
   return (
     <View style={{ paddingTop: insets.top }} className="border-b border-border bg-background">
@@ -37,10 +35,6 @@ export function AppHeader({ title, subtitle, quranTitle, onBack }: Props) {
           </Text>
           {subtitle ? <Text numberOfLines={1} className="text-xs text-muted-foreground">{subtitle}</Text> : null}
         </View>
-        <Button variant="ghost" size="icon" className="size-11" onPress={() => setAccountOpen(true)} accessibilityLabel={t('account')}>
-          <Icon as={UserRound} className="size-5" />
-          {user ? <View className="absolute end-2.5 top-2.5 size-2 rounded-full bg-primary" /> : null}
-        </Button>
         <Button variant="ghost" size="icon" className="size-11" onPress={() => setSettingsOpen(true)} accessibilityLabel={t('settings')}>
           <Icon as={SettingsIcon} className="size-5" />
         </Button>

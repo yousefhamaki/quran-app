@@ -26,7 +26,6 @@ interface UIContextValue {
   settingsScope: SettingsScope;
   /** First-run setup sheet. */
   setupOpen: boolean;
-  accountOpen: boolean;
   playerOpen: boolean;
   /** Ayah whose reciter/bookmark sheet is open. */
   options: Target | null;
@@ -40,7 +39,6 @@ interface UIContextValue {
   setSettingsOpen: (open: boolean) => void;
   setSettingsScope: (scope: SettingsScope) => void;
   setSetupOpen: (open: boolean) => void;
-  setAccountOpen: (open: boolean) => void;
   setPlayerOpen: (open: boolean) => void;
   setOptions: (target: Target | null) => void;
   setTafsir: (target: Target | null) => void;
@@ -57,7 +55,6 @@ export function UIProvider({ children }: { children: ReactNode }) {
   const [setupOpen, setSetupOpen] = useState(() => loadJSON<boolean>('quran.onboarded', false) !== true);
   const [word, setWord] = useState<WordTarget | null>(null);
   const [record, setRecord] = useState<WordTarget | null>(null);
-  const [accountOpen, setAccountOpen] = useState(false);
   const [playerOpen, setPlayerOpen] = useState(false);
   const [options, setOptionsState] = useState<Target | null>(null);
   const [tafsir, setTafsirState] = useState<Target | null>(null);
@@ -71,8 +68,8 @@ export function UIProvider({ children }: { children: ReactNode }) {
   const setRangeFor = useCallback((s: number | null, from?: number) => { setRangeForState(s); setRangeFromState(from ?? null); }, []);
 
   const value = useMemo(
-    () => ({ settingsOpen, word, setWord, record, setRecord, settingsScope, setupOpen, setSettingsScope, setSetupOpen, accountOpen, playerOpen, options, tafsir, download, rangeFor, rangeFrom, setSettingsOpen, setAccountOpen, setPlayerOpen, setOptions, setTafsir, setDownload, setRangeFor }),
-    [settingsOpen, word, record, settingsScope, setupOpen, accountOpen, playerOpen, options, tafsir, download, rangeFor, rangeFrom, setOptions, setTafsir, setDownload, setRangeFor],
+    () => ({ settingsOpen, word, setWord, record, setRecord, settingsScope, setupOpen, setSettingsScope, setSetupOpen, playerOpen, options, tafsir, download, rangeFor, rangeFrom, setSettingsOpen, setPlayerOpen, setOptions, setTafsir, setDownload, setRangeFor }),
+    [settingsOpen, word, record, settingsScope, setupOpen, playerOpen, options, tafsir, download, rangeFor, rangeFrom, setOptions, setTafsir, setDownload, setRangeFor],
   );
   return <UIContext.Provider value={value}>{children}</UIContext.Provider>;
 }

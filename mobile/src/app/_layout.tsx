@@ -23,7 +23,6 @@ import { PlayerBar, PlayerSheet } from '@/components/player';
 import { Onboarding } from '@/components/sheets/onboarding';
 import { AlarmRinging } from '@/components/sheets/alarm-ringing';
 import { MAX_CONTENT_WIDTH, useIsTablet } from '@/lib/layout';
-import { AccountSheet } from '@/components/sheets/account-sheet';
 import { AyahSheet } from '@/components/sheets/ayah-sheet';
 import { DownloadSheet } from '@/components/sheets/download-sheet';
 import { SettingsSheets } from '@/components/sheets/settings-sheet';
@@ -32,7 +31,6 @@ import { WordSheet } from '@/components/sheets/word-sheet';
 import { RecordSheet } from '@/components/sheets/record-sheet';
 import { RangeSheet } from '@/components/sheets/range-sheet';
 import { initStorage, loadJSON, saveJSON } from '@/lib/storage';
-import { AuthProvider } from '@/context/auth';
 import { DownloadsProvider } from '@/context/downloads';
 import { HabitProvider } from '@/context/habit';
 import { PrayerProvider } from '@/context/prayer';
@@ -118,7 +116,6 @@ function Shell() {
         <RangeSheet />
         <SettingsSheets />
         <OrientationGuard />
-        <AccountSheet />
         <Onboarding />
         <AlarmRinging />
         <PlayerSheet />
@@ -155,23 +152,21 @@ export default function RootLayout() {
         <SettingsProvider>
           <LibraryProvider>
             <ToastProvider>
-              <AuthProvider>
-                <DownloadsProvider>
-                  <PlayerProvider>
-                    <SurahsProvider>
-                      <HifzProvider>
-                        <HabitProvider>
-                          <PrayerProvider>
-                            <UIProvider>
-                              <Shell />
-                            </UIProvider>
-                          </PrayerProvider>
-                        </HabitProvider>
-                      </HifzProvider>
-                    </SurahsProvider>
-                  </PlayerProvider>
-                </DownloadsProvider>
-              </AuthProvider>
+              <DownloadsProvider>
+                <PlayerProvider>
+                  <SurahsProvider>
+                    <HifzProvider>
+                      <HabitProvider>
+                        <PrayerProvider>
+                          <UIProvider>
+                            <Shell />
+                          </UIProvider>
+                        </PrayerProvider>
+                      </HabitProvider>
+                    </HifzProvider>
+                  </SurahsProvider>
+                </PlayerProvider>
+              </DownloadsProvider>
             </ToastProvider>
           </LibraryProvider>
         </SettingsProvider>

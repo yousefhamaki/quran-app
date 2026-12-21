@@ -4,8 +4,7 @@
     "preview": {
       "distribution": "internal",
       "android": { "buildType": "apk" },
-      "ios": { "simulator": false },
-      "env": { "EXPO_PUBLIC_API_URL": "" }
+      "ios": { "simulator": false }
     },
     "production": {
       "autoIncrement": true,
