@@ -12,11 +12,12 @@ export interface AyahText {
 const BASE = 'https://api.alquran.cloud/v1';
 const cache = new Map<string, AyahText>();
 
-export async function fetchAyahText(ref: Ref): Promise<AyahText> {
+/** `en` holds the translation: English unless another AlQuran Cloud edition is asked for. */
+export async function fetchAyahText(ref: Ref, edition = 'en.sahih'): Promise<AyahText> {
   const key = `${ref.surah}:${ref.ayah}`;
-  const hit = cache.get(key);
+  const hit = cache.get(`${key}:${edition}`);
   if (hit) return hit;
-  const res = await fetch(`${BASE}/ayah/${key}/editions/quran-uthmani,en.sahih`);
+  const res = await fetch(`${BASE}/ayah/${key}/editions/quran-uthmani,${edition}`);
   if (!res.ok) throw new Error(`ayah ${key}: ${res.status}`);
   const [ar, en] = (await res.json()).data as { text: string; surah: { name: string; englishName: string } }[];
   const value: AyahText = {
@@ -26,14 +27,14 @@ export async function fetchAyahText(ref: Ref): Promise<AyahText> {
     surahAr: ar.surah.name,
     surahEn: ar.surah.englishName,
   };
-  cache.set(key, value);
+  cache.set(`${key}:${edition}`, value);
   return value;
 }
 
 /** The ayah of `day`, or null when it cannot be fetched (offline). */
-export async function ayahOfDayText(day: string): Promise<AyahText | null> {
+export async function ayahOfDayText(day: string, edition?: string): Promise<AyahText | null> {
   try {
-    return await fetchAyahText(dailyAyah(day));
+    return await fetchAyahText(dailyAyah(day), edition);
   } catch {
     return null;
   }

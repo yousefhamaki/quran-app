@@ -1,4 +1,13 @@
-export type Lang = 'ar' | 'en';
+import { de } from '@/lib/i18n-de';
+
+export type Lang = 'ar' | 'en' | 'de';
+
+/** The interface languages, each written in its own script. */
+export const LANGUAGES: { id: Lang; label: string }[] = [
+  { id: 'ar', label: 'العربية' },
+  { id: 'en', label: 'English' },
+  { id: 'de', label: 'Deutsch' },
+];
 
 const en = {
   appName: 'Holy Quran',
@@ -282,6 +291,22 @@ const en = {
   mushafView1Hint: 'Connected ayahs; flip the pages by swiping.',
   mushafView2: 'Mushaf 2',
   mushafView2Hint: 'Each ayah shown on its own.',
+  mushafViewTajweed: 'Tajweed Mushaf',
+  mushafViewTajweedHint: 'Decorated pages with coloured tajweed rules (Hafs), line by line like the printed mushaf.',
+  mushafTajweedLayoutNote: 'This page has a fixed line layout. Text size and alignment apply to the other views.',
+  mushafLegend: 'What the colours mean',
+  mushafLegendMaddNecessary: 'Necessary madd: 6',
+  mushafLegendMaddObligatory: 'Connected madd: 4–5',
+  mushafLegendMaddPermissible: 'Permissible madd: 2, 4, 6',
+  mushafLegendMaddNatural: 'Natural madd: 2',
+  mushafLegendGhunnah: 'Ghunnah, ikhfa, iqlab',
+  mushafLegendIdgham: 'Idgham',
+  mushafLegendQalqalah: 'Qalqalah',
+  mushafLegendSilent: 'Not pronounced',
+  mushafLegendAllah: 'The name of Allah',
+  mushafMeanings: 'Word meanings',
+  mushafMeaningsSource: 'Source: As-Siraj fi Bayan Gharib al-Quran, QuranEnc.com, version {v}',
+  mushafSurahOrder: 'No.',
   mushafTextSize: 'Text size',
   mushafSizeDefault: 'Default',
   mushafSizeUp: 'Larger text',
@@ -903,6 +928,22 @@ const ar: typeof en = {
   mushafView1Hint: 'آيات متصلة، وتقليب الصفحات بالسحب.',
   mushafView2: 'المصحف 2',
   mushafView2Hint: 'كل آية معروضة على حدة.',
+  mushafViewTajweed: 'مصحف التجويد',
+  mushafViewTajweedHint: 'صفحات مزخرفة بأحكام التجويد الملوّنة (رواية حفص)، سطرًا بسطر كالمصحف المطبوع.',
+  mushafTajweedLayoutNote: 'سطور هذه الصفحة ثابتة. حجم النص والمحاذاة يخصّان طرق العرض الأخرى.',
+  mushafLegend: 'معاني الألوان',
+  mushafLegendMaddNecessary: 'مد لازم ٦ حركات',
+  mushafLegendMaddObligatory: 'مد واجب ٤ أو ٥',
+  mushafLegendMaddPermissible: 'مد جائز ٢ أو ٤ أو ٦',
+  mushafLegendMaddNatural: 'مد طبيعي حركتان',
+  mushafLegendGhunnah: 'غنة وإخفاء وإقلاب',
+  mushafLegendIdgham: 'إدغام',
+  mushafLegendQalqalah: 'قلقلة',
+  mushafLegendSilent: 'ما لا يُلفظ',
+  mushafLegendAllah: 'لفظ الجلالة',
+  mushafMeanings: 'معاني الكلمات',
+  mushafMeaningsSource: 'المصدر: السراج في بيان غريب القرآن، موسوعة القرآن الكريم QuranEnc.com، الإصدار {v}',
+  mushafSurahOrder: 'ترتيبها',
   mushafTextSize: 'حجم النص',
   mushafSizeDefault: 'الافتراضي',
   mushafSizeUp: 'تكبير النص',
@@ -1242,6 +1283,6 @@ const ar: typeof en = {
   bismillah: 'بسم الله الرحمن الرحيم',
 };
 
-export const dictionaries = { en, ar };
+export const dictionaries = { en, ar, de };
 export type Dictionary = typeof en;
 export type TKey = keyof Dictionary;

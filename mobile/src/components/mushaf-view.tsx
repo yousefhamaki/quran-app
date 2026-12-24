@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
 import { Skeleton } from '@/components/ui/skeleton';
 import { AllahText } from '@/components/allah-text';
+import { TajweedPage } from '@/components/tajweed-page';
 import { Text } from '@/components/ui/text';
 import { cn } from '@/lib/utils';
 import { indexOf, locate } from '@/lib/habit';
@@ -110,6 +111,8 @@ const ayahKey = (s: number, n: number) => `${s}:${n}`;
 interface PageProps {
   page: number;
   width: number;
+  /** Height of the list, so a page longer than it scrolls inside itself (0 until it is measured). */
+  height: number;
   memorize: boolean;
   /** Ayahs the user has chosen to peek at ("surah:ayah"). */
   revealed: Set<string>;
@@ -119,7 +122,7 @@ interface PageProps {
 }
 
 /** One mushaf page: ayahs run on like in the printed mushaf (Mushaf 1) or one ayah per block (Mushaf 2). */
-const MushafPage = memo(function MushafPage({ page, width, memorize, revealed, onReveal, onTurn }: PageProps) {
+const MushafPage = memo(function MushafPage({ page, width, height, memorize, revealed, onReveal, onTurn }: PageProps) {
   // Where the page is scrolled, and the edge it was resting on when a finger came down.
   const metrics = useRef({ y: 0, view: 0, content: 0 });
   const gesture = useRef<{ x: number; y: number; lastY: number; top: boolean; bottom: boolean } | null>(null);
@@ -202,12 +205,15 @@ const MushafPage = memo(function MushafPage({ page, width, memorize, revealed, o
   const numberColor = NUMBER_COLORS[mushaf.numberColor][theme === 'dark' ? 'dark' : 'light'];
   const size = settings.fontSize;
 
+  const ornate = mushaf.view === 'tajweed';
+
   useEffect(() => {
+    if (ornate) return; // that page loads its own words
     let cancelled = false;
     setFailed(false);
     loadPage(page).then(list => !cancelled && setSegments(list)).catch(() => !cancelled && setFailed(true));
     return () => { cancelled = true; };
-  }, [page, attempt]);
+  }, [page, attempt, ornate]);
 
   // Tap an ayah for its options (play, bookmark, reciter); long-press for its tafsir.
   // While memorizing, the first tap on a hidden ayah shows it; a tap on a shown ayah opens its options.
@@ -224,9 +230,9 @@ const MushafPage = memo(function MushafPage({ page, width, memorize, revealed, o
   const num = (n: number) => `﴿${n.toLocaleString('ar-EG')}﴾`;
 
   return (
-    <View style={{ width, flex: 1 }}>
+    <View style={height > 0 ? { width, height } : { width, flex: 1 }}>
       <ScrollView
-        contentContainerClassName="px-3 pb-56 pt-2"
+        contentContainerClassName={cn('pb-56 pt-2', ornate ? 'px-2' : 'px-3')}
         showsVerticalScrollIndicator={false}
         scrollEventThrottle={16}
         onScroll={onScroll}
@@ -238,7 +244,17 @@ const MushafPage = memo(function MushafPage({ page, width, memorize, revealed, o
         onScrollBeginDrag={dragBegin}
         onScrollEndDrag={dragEnd}
       >
-        {failed ? (
+        {ornate ? (
+          <TajweedPage
+            page={page}
+            width={width - 16}
+            background={(s, n) => bgOf(s, n, playing?.surah === s && playing.ayah === n)}
+            hidden={hiddenOf}
+            hasNote={(s, n) => Boolean(annotationOf(s, n)?.note)}
+            onPick={pick}
+            onExplain={explain}
+          />
+        ) : failed ? (
           <View className="items-center gap-4 rounded-2xl border border-dashed border-border p-8">
             <Text className="text-center text-muted-foreground">{t('error')}</Text>
             <Button onPress={() => setAttempt(a => a + 1)}><Text>{t('retry')}</Text></Button>
@@ -317,6 +333,7 @@ export function MushafView({ surah, ayah, onNavigate }: Props) {
   const [revealed, setRevealed] = useState<Set<string>>(() => new Set());
   const reveal = useCallback((key: string) => setRevealed(r => new Set(r).add(key)), []);
   const list = useRef<FlatList<number>>(null);
+  const [listHeight, setListHeight] = useState(0);
   const [jumpOpen, setJumpOpen] = useState(false);
   const target = pageOfIndex(indexOf(surah, ayah));
   const [page, setPage] = useState(target);
@@ -336,13 +353,11 @@ export function MushafView({ surah, ayah, onNavigate }: Props) {
   }, [target, show]);
 
   // Showing or hiding the whole page while memorizing.
-  const [pageKeys, setPageKeys] = useState<string[]>([]);
-  useEffect(() => { setRevealed(new Set()); }, [memorize]);
-  useEffect(() => {
-    let cancelled = false;
-    void loadPage(page).then(segs => !cancelled && setPageKeys(segs.flatMap(sg => sg.ayahs.map(a => ayahKey(a.surah, a.number))))).catch(() => {});
-    return () => { cancelled = true; };
+  const pageKeys = useMemo(() => {
+    const [from, to] = pageRange(page);
+    return Array.from({ length: to - from }, (_, i) => { const at = locate(from + i); return ayahKey(at.surah, at.ayah); });
   }, [page]);
+  useEffect(() => { setRevealed(new Set()); }, [memorize]);
   const allShown = pageKeys.length > 0 && pageKeys.every(k => revealed.has(k));
 
   const settle = (p: number) => {
@@ -402,7 +417,8 @@ export function MushafView({ surah, ayah, onNavigate }: Props) {
       ) : null}
       <FlatList
         ref={list}
-        extraData={[memorize, revealed]}
+        extraData={[memorize, revealed, listHeight]}
+        onLayout={e => setListHeight(Math.floor(e.nativeEvent.layout.height))}
         data={data}
         keyExtractor={p => String(p)}
         horizontal
@@ -416,7 +432,7 @@ export function MushafView({ surah, ayah, onNavigate }: Props) {
         maxToRenderPerBatch={2}
         removeClippedSubviews
         onMomentumScrollEnd={onEnd}
-        renderItem={({ item }) => <MushafPage page={item} width={width} memorize={memorize} revealed={revealed} onReveal={reveal} onTurn={turn} />}
+        renderItem={({ item }) => <MushafPage page={item} width={width} height={listHeight} memorize={memorize} revealed={revealed} onReveal={reveal} onTurn={turn} />}
       />
       <JumpSheet
         open={jumpOpen}

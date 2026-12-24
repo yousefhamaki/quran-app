@@ -117,7 +117,7 @@ export default function DailyScreen() {
   const { byNumber } = useSurahs();
   const habit = useHabit();
   const { khatmah, stats, streak, longest, week, readToday, ayahOfDay, reminder, reminderStatus, khatmahReminder, khatmahReminderStatus, completed } = habit;
-  const locale = isRTL ? 'ar' : 'en';
+  const locale = settings.lang;
   const { tab: tabParam } = useLocalSearchParams<{ tab?: string }>();
   const [tab, setTab] = useState<Tab>(() => (TABS.some(x => x.id === tabParam) ? (tabParam as Tab) : 'reading'));
   useEffect(() => { if (TABS.some(x => x.id === tabParam)) setTab(tabParam as Tab); }, [tabParam]);
@@ -129,9 +129,9 @@ export default function DailyScreen() {
   useEffect(() => {
     let cancelled = false;
     setText(null);
-    fetchAyahText(ayahOfDay).then(v => !cancelled && setText(v)).catch(() => {});
+    fetchAyahText(ayahOfDay, settings.lang === 'de' ? 'de.bubenheim' : undefined).then(v => !cancelled && setText(v)).catch(() => {});
     return () => { cancelled = true; };
-  }, [ayahOfDay.surah, ayahOfDay.ayah]);
+  }, [ayahOfDay.surah, ayahOfDay.ayah, settings.lang]);
 
   const dua = useMemo(() => duaOfDay(dateString(), duaPool(HISN)), []);
 
@@ -169,7 +169,7 @@ export default function DailyScreen() {
               {text ? (
                 <>
                   <Text className="font-quran text-2xl" style={{ lineHeight: 52, paddingVertical: 6, writingDirection: 'rtl' }}>{text.ar}</Text>
-                  {settings.lang === 'en' ? <Text className="text-sm text-muted-foreground">{text.en}</Text> : null}
+                  {settings.lang !== 'ar' ? <Text className="text-sm text-muted-foreground">{text.en}</Text> : null}
                 </>
               ) : (
                 <View className="h-16 rounded-xl bg-muted" />

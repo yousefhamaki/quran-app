@@ -14,7 +14,7 @@ import { useSurahs } from '@/context/surahs';
 /** Manage everything saved for offline use (Settings → Offline downloads). */
 export function DownloadsList() {
   const { records, remove } = useDownloads();
-  const { t, isRTL } = useSettings();
+  const { t, isRTL, tx } = useSettings();
   const { byNumber } = useSurahs();
   const [confirming, setConfirming] = useState(false);
   const [queueOpen, setQueueOpen] = useState(false);
@@ -56,7 +56,7 @@ export function DownloadsList() {
           <View key={`${d.surah}:${d.reciter}`} className="flex-row items-center gap-2 rounded-xl bg-muted ps-4">
             <View className="flex-1 py-2.5">
               <Text numberOfLines={1} className="text-sm font-medium">{name}</Text>
-              <Text numberOfLines={1} className="text-xs text-muted-foreground">{r ? (isRTL ? r.ar : r.en) : d.reciter} · {formatBytes(d.bytes)}</Text>
+              <Text numberOfLines={1} className="text-xs text-muted-foreground">{r ? (tx(r.ar, r.en)) : d.reciter} · {formatBytes(d.bytes)}</Text>
             </View>
             <Button variant="ghost" size="icon" className="size-11" accessibilityLabel={`${t('removeDownload')}: ${name}`} onPress={() => void remove(d.surah, d.reciter)}>
               <Icon as={Trash2} className="size-4 text-muted-foreground" />

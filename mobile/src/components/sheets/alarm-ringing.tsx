@@ -38,7 +38,7 @@ function PulsingBell() {
  * and two big buttons. The alarm keeps ringing until Stop or Snooze is pressed; there is no way to just close it.
  */
 export function AlarmRinging() {
-  const { t, isRTL } = useSettings();
+  const { settings, t, isRTL } = useSettings();
   const toast = useToast();
   const insets = useSafeAreaInsets();
   const [alarm, setAlarm] = useState<RingingAlarm | null>(null);
@@ -69,7 +69,7 @@ export function AlarmRinging() {
   }, [ringing]);
 
   if (!alarm) return null;
-  const locale = isRTL ? 'ar' : 'en';
+  const locale = settings.lang;
   const time = now.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit', hour12: false });
   const date = now.toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' });
 

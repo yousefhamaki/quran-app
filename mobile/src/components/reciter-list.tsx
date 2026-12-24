@@ -24,14 +24,14 @@ interface Props {
 }
 
 export function ReciterList({ value, onChange }: Props) {
-  const { settings, pinned: pinnedIds, update, togglePin, t, isRTL } = useSettings();
+  const { settings, pinned: pinnedIds, update, togglePin, t, tx } = useSettings();
   const { pinned, others } = useOrderedReciters();
 
   const row = (r: Reciter) => {
     const selected = r.id === value;
     const isDefault = r.id === settings.reciter;
     const isPinned = pinnedIds.includes(r.id);
-    const name = isRTL ? r.ar : r.en;
+    const name = tx(r.ar, r.en);
     return (
       <View key={r.id} className={cn('flex-row items-center rounded-xl pe-1', selected && 'bg-accent')}>
         <Pressable

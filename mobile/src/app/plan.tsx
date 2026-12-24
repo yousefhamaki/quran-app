@@ -62,7 +62,7 @@ export default function PlanScreen() {
   );
   const tomorrow = addDays(today, 1);
   const dayLabel = (day: string) =>
-    day === tomorrow ? t('planTomorrow') : new Date(`${day}T00:00:00`).toLocaleDateString(isRTL ? 'ar' : 'en', { weekday: 'short', day: 'numeric', month: 'short' });
+    day === tomorrow ? t('planTomorrow') : new Date(`${day}T00:00:00`).toLocaleDateString(settings.lang, { weekday: 'short', day: 'numeric', month: 'short' });
 
   return (
     <View className="flex-1 bg-background">
@@ -182,7 +182,7 @@ export default function PlanScreen() {
               <View className="flex-row gap-1.5">
                 {weekCalendar(plan.cards, today, addDays).map(d => {
                   const date = new Date(`${d.day}T00:00:00`);
-                  const loc = isRTL ? 'ar' : 'en';
+                  const loc = settings.lang;
                   return (
                     <View
                       key={d.day}
@@ -191,9 +191,9 @@ export default function PlanScreen() {
                       className={cn('flex-1 items-center gap-1 rounded-2xl border border-border py-2', d.isToday && 'border-primary bg-secondary')}
                     >
                       <Text className="text-[11px] text-muted-foreground">{date.toLocaleDateString(loc, { weekday: 'short' })}</Text>
-                      <Text className="text-sm font-medium">{date.getDate().toLocaleString(isRTL ? 'ar-EG' : 'en')}</Text>
+                      <Text className="text-sm font-medium">{date.getDate().toLocaleString(isRTL ? 'ar-EG' : settings.lang)}</Text>
                       <View className={cn('size-7 items-center justify-center rounded-full', d.count > 0 ? 'bg-primary' : 'bg-muted')}>
-                        <Text className={cn('text-xs font-semibold', d.count > 0 ? 'text-primary-foreground' : 'text-muted-foreground')}>{d.count.toLocaleString(isRTL ? 'ar-EG' : 'en')}</Text>
+                        <Text className={cn('text-xs font-semibold', d.count > 0 ? 'text-primary-foreground' : 'text-muted-foreground')}>{d.count.toLocaleString(isRTL ? 'ar-EG' : settings.lang)}</Text>
                       </View>
                     </View>
                   );

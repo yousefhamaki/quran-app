@@ -16,11 +16,11 @@ import { useSettings } from '@/context/settings';
 
 export default function CalendarScreen() {
   const router = useRouter();
-  const { t, isRTL } = useSettings();
+  const { settings, t, isRTL, tx } = useSettings();
   const { hijri, hijriAdjust, setHijriAdjust, times } = usePrayer();
   const { khatmah, startKhatmah } = useHabit();
-  const locale = isRTL ? 'ar' : 'en';
-  const months = isRTL ? HIJRI_MONTHS_AR : HIJRI_MONTHS_EN;
+  const locale = settings.lang;
+  const months = HIJRI_MONTHS_AR.map((m, i) => tx(m, HIJRI_MONTHS_EN[i]));
   const [view, setView] = useState({ year: hijri.year, month: hijri.month });
   const today = dateString();
   const num = (n: number) => n.toLocaleString(locale, { useGrouping: false });
@@ -108,7 +108,7 @@ export default function CalendarScreen() {
             {occasions.map(o => (
               <View key={o.day} className="flex-row gap-3 rounded-xl bg-muted px-4 py-2.5">
                 <Text className="w-6 font-semibold">{num(o.day)}</Text>
-                <Text className="flex-1 text-sm">{isRTL ? o.ar : o.en}</Text>
+                <Text className="flex-1 text-sm">{tx(o.ar, o.en)}</Text>
               </View>
             ))}
           </View>

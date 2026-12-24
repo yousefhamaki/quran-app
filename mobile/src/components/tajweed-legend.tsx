@@ -11,7 +11,7 @@ import { useSettings } from '@/context/settings';
 
 /** Collapsible guide that shows what each tajweed colour means. */
 export function TajweedLegend() {
-  const { t, isRTL } = useSettings();
+  const { t, tx } = useSettings();
   const { theme } = useUniwind();
   const [open, setOpen] = useState(false);
 
@@ -26,7 +26,7 @@ export function TajweedLegend() {
           {TAJWEED_RULES.map(rule => (
             <View key={rule.cls} className="flex-row items-center gap-3">
               <View className="size-4 rounded-full" style={{ backgroundColor: tajweedColor(rule.cls, theme === 'dark') }} />
-              <Text className="flex-1 text-sm">{isRTL ? rule.ar : rule.en}</Text>
+              <Text className="flex-1 text-sm">{tx(rule.ar, rule.en)}</Text>
             </View>
           ))}
         </View>

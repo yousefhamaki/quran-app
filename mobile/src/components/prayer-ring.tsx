@@ -37,10 +37,10 @@ interface Props {
  * a live H:MM:SS countdown in the middle, and the other four prayers in the corners.
  */
 export function PrayerRing({ loc, method, madhab, hijriAdjust, times }: Props) {
-  const { t, isRTL } = useSettings();
+  const { settings, t, isRTL, tx } = useSettings();
   const width = useContentWidth();
   const now = useSecond();
-  const locale = isRTL ? 'ar' : 'en';
+  const locale = settings.lang;
   const primary = String(useCSSVariable('--color-primary') ?? '#0b5d4b');
   const warm = String(useCSSVariable('--color-destructive') ?? '#c0392b');
   const track = String(useCSSVariable('--color-muted') ?? '#e5e5e5');
@@ -49,7 +49,7 @@ export function PrayerRing({ loc, method, madhab, hijriAdjust, times }: Props) {
   const left = win.next.at.getTime() - now.getTime();
   const corners = cornerPrayers(win.next.name);
   const hijri = hijriOf(now, hijriAdjust);
-  const months = isRTL ? HIJRI_MONTHS_AR : HIJRI_MONTHS_EN;
+  const months = HIJRI_MONTHS_AR.map((m, i) => tx(m, HIJRI_MONTHS_EN[i]));
   const num = (n: number) => n.toLocaleString(locale, { useGrouping: false });
 
   const size = Math.min(width - 32, 340);

@@ -142,9 +142,9 @@ const fold = (s: string) =>
     .replace(/['’`\-\s]/g, '');
 
 /** Names that match what was typed (Arabic, transliteration or English); all of them for an empty query. */
-export function searchNames(query: string): AllahName[] {
+export function searchNames(query: string, translate: (en: string) => string = () => ''): AllahName[] {
   const q = fold(query);
   if (!q) return NAMES;
   const byNumber = /^\d+$/.test(query.trim()) ? Number(query.trim()) : null;
-  return NAMES.filter(x => x.n === byNumber || fold(x.ar).includes(q) || fold(x.tr).includes(q) || fold(x.en).includes(q) || fold(x.meaning).includes(q));
+  return NAMES.filter(x => x.n === byNumber || fold(x.ar).includes(q) || fold(x.tr).includes(q) || fold(x.en).includes(q) || fold(x.meaning).includes(q) || fold(translate(x.en)).includes(q));
 }

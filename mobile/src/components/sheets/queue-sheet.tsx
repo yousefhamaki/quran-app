@@ -21,7 +21,7 @@ interface Props {
 
 /** Download several surahs, or a whole juz, as a queue (one after another, with the saved reciter). */
 export function QueueSheet({ open, onClose }: Props) {
-  const { settings, t, isRTL } = useSettings();
+  const { settings, t, isRTL, tx } = useSettings();
   const { surahs, byNumber } = useSurahs();
   const { has, job, startMany, cancel } = useDownloads();
   const reciter = RECITERS.find(r => r.id === settings.reciter) ?? RECITERS[0];
@@ -67,7 +67,7 @@ export function QueueSheet({ open, onClose }: Props) {
   );
 
   return (
-    <Sheet open={open} tall onClose={onClose} title={t('queueTitle')} description={`${t('queueHint')} · ${isRTL ? reciter.ar : reciter.en}`} footer={footer}>
+    <Sheet open={open} tall onClose={onClose} title={t('queueTitle')} description={`${t('queueHint')} · ${tx(reciter.ar, reciter.en)}`} footer={footer}>
       <View className="gap-5 pb-4">
         <Button variant="secondary" disabled={running} className="h-12 rounded-xl" onPress={() => setPicked(new Set(surahs.map(s => s.number)))}>
           <Text className="text-base">{t('queueWholeQuran')}</Text>

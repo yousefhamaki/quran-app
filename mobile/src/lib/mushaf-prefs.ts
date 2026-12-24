@@ -4,7 +4,7 @@
  */
 
 /** How the Quran is shown: the ayah list with tools, or a mushaf you flip page by page. */
-export type MushafView = 'list' | 'mushaf1' | 'mushaf2';
+export type MushafView = 'list' | 'mushaf1' | 'mushaf2' | 'tajweed';
 export type MushafAlign = 'center' | 'start';
 export type SurahNameStyle = 'plain' | 'ornate';
 export type NumberColor = 'gold' | 'red' | 'blue' | 'green' | 'gray';
@@ -55,7 +55,7 @@ export function normalizeMushaf(raw: Partial<MushafPrefs> | null | undefined): M
   const r = raw ?? {};
   const pick = <T extends string>(value: unknown, allowed: readonly T[], fallback: T): T => (allowed.includes(value as T) ? (value as T) : fallback);
   return {
-    view: pick(r.view, ['list', 'mushaf1', 'mushaf2'] as const, DEFAULT_MUSHAF.view),
+    view: pick(r.view, ['list', 'mushaf1', 'mushaf2', 'tajweed'] as const, DEFAULT_MUSHAF.view),
     align: pick(r.align, ['center', 'start'] as const, DEFAULT_MUSHAF.align),
     allowLandscape: r.allowLandscape === true,
     surahName: pick(r.surahName, ['plain', 'ornate'] as const, DEFAULT_MUSHAF.surahName),

@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Uniwind } from 'uniwind';
 import { dictionaries, type Lang, type TKey } from '@/lib/i18n';
+import { localized } from '@/lib/content-de';
 import { RECITERS, TAFSIRS, migrateReciterId, normalizeReciterId, setTranslationEdition } from '@/lib/quran';
 import { loadJSON, saveJSON } from '@/lib/storage';
 import { snapFontSize } from '@/lib/mushaf-prefs';
@@ -64,10 +65,22 @@ interface SettingsContextValue {
   mushaf: MushafPrefs;
   setMushaf: (patch: Partial<MushafPrefs>) => void;
   t: (key: TKey, vars?: Record<string, string | number>) => string;
+  /** The app's bilingual content (names, rules, titles…) in the interface language; German falls back to English. */
+  tx: (ar: string, en: string) => string;
 }
 
 const SettingsContext = createContext<SettingsContextValue | null>(null);
 const KEY = 'quran.settings';
+
+/** The translation that goes with an interface language, used until the reader picks another one. */
+const LANG_TRANSLATION: Record<Lang, string> = { ar: 'en.sahih', en: 'en.sahih', de: 'de.bubenheim' };
+
+/** Changing the interface language also switches the translation, unless the reader had chosen a different one. */
+function withPatch(s: Settings, patch: Partial<Settings>): Settings {
+  const next = { ...s, ...patch };
+  if (patch.lang && !patch.translation && s.translation === LANG_TRANSLATION[s.lang]) next.translation = LANG_TRANSLATION[patch.lang];
+  return next;
+}
 
 /** A persisted piece of device-local state. */
 function useStored<T>(key: string, fallback: T, valid: (v: unknown) => boolean = () => true) {
@@ -108,9 +121,13 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
-  const update = useCallback((patch: Partial<Settings>) => { if (patch.translation) setTranslationEdition(patch.translation); setSettings(s => ({ ...s, ...patch })); }, []);
+  const update = useCallback((patch: Partial<Settings>) => setSettings(s => withPatch(s, patch)), []);
   const replace = useCallback((next: Settings) => setSettings({ ...DEFAULT_SETTINGS, ...next }), []);
 
+  // The fetch layer reads the edition, so it is set before any child renders and fetches with it.
+  setTranslationEdition(settings.translation);
+
+  const tx = useCallback((ar: string, en: string) => localized(settings.lang, ar, en), [settings.lang]);
   const t = useCallback<SettingsContextValue['t']>(
     (key, vars) => {
       let text: string = dictionaries[settings.lang][key];
@@ -123,9 +140,9 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
   const value = useMemo(
     () => ({
       settings, isRTL: settings.lang === 'ar', update, replace, pinned, togglePin, gapSeconds, setGapSeconds, repeatTimes, setRepeatTimes,
-      memorize, setMemorize, autoNextSurah, setAutoNextSurah, tajweed, setTajweed, wordHighlight, setWordHighlight, mushaf, setMushaf, theme, setTheme: setThemeState, t,
+      memorize, setMemorize, autoNextSurah, setAutoNextSurah, tajweed, setTajweed, wordHighlight, setWordHighlight, mushaf, setMushaf, theme, setTheme: setThemeState, t, tx,
     }),
-    [settings, update, replace, pinned, togglePin, gapSeconds, setGapSeconds, repeatTimes, setRepeatTimes, memorize, setMemorize, autoNextSurah, setAutoNextSurah, tajweed, setTajweed, wordHighlight, setWordHighlight, mushaf, setMushaf, theme, setThemeState, t],
+    [settings, update, replace, pinned, togglePin, gapSeconds, setGapSeconds, repeatTimes, setRepeatTimes, memorize, setMemorize, autoNextSurah, setAutoNextSurah, tajweed, setTajweed, wordHighlight, setWordHighlight, mushaf, setMushaf, theme, setThemeState, t, tx],
   );
   return <SettingsContext.Provider value={value}>{children}</SettingsContext.Provider>;
 }

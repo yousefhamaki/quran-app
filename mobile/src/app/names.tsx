@@ -10,18 +10,19 @@ import { Text } from '@/components/ui/text';
 import { cn } from '@/lib/utils';
 import { dateString } from '@/lib/habit';
 import { NAMES, nameOfDay, searchNames, type AllahName } from '@/lib/names';
+import { germanOf } from '@/lib/content-de';
 import { useSettings } from '@/context/settings';
 
 export default function NamesScreen() {
   const router = useRouter();
-  const { t, isRTL } = useSettings();
+  const { settings, t, tx } = useSettings();
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState<number | null>(null);
   const today = useMemo(() => nameOfDay(dateString()), []);
-  const found = useMemo(() => searchNames(query), [query]);
-  const num = (n: number) => n.toLocaleString(isRTL ? 'ar' : 'en', { useGrouping: false });
-  const meaning = (x: AllahName) => (isRTL ? x.meaning : x.en);
-  const share = (x: AllahName) => Share.share({ message: `${x.ar}\n${x.tr} — ${x.en}\n${x.meaning}` }).catch(() => {});
+  const found = useMemo(() => searchNames(query, settings.lang === 'de' ? germanOf : undefined), [query, settings.lang]);
+  const num = (n: number) => n.toLocaleString(settings.lang, { useGrouping: false });
+  const meaning = (x: AllahName) => (tx(x.meaning, x.en));
+  const share = (x: AllahName) => Share.share({ message: `${x.ar}\n${x.tr} — ${tx(x.en, x.en)}\n${x.meaning}` }).catch(() => {});
 
   return (
     <View className="flex-1 bg-background">
@@ -33,7 +34,7 @@ export default function NamesScreen() {
             <Text className="text-sm font-medium text-muted-foreground">{t('namesOfDay')}</Text>
             <Text className="font-quran text-center text-5xl" style={{ lineHeight: 96, paddingVertical: 8, writingDirection: 'rtl' }}>{today.ar}</Text>
             <Text className="text-lg font-semibold">{today.tr}</Text>
-            <Text className="text-center text-base text-muted-foreground">{isRTL ? today.meaning : today.en}</Text>
+            <Text className="text-center text-base text-muted-foreground">{tx(today.meaning, today.en)}</Text>
             <Button variant="outline" className="mt-2 h-11 rounded-full px-5" onPress={() => share(today)} accessibilityLabel={t('namesShare')}>
               <Icon as={Share2} className="size-4" />
               <Text>{t('namesShare')}</Text>
@@ -71,7 +72,7 @@ export default function NamesScreen() {
                   </View>
                   <View className="flex-1">
                     <Text className="text-base font-semibold">{x.tr}</Text>
-                    <Text className="text-sm text-muted-foreground">{x.en}</Text>
+                    <Text className="text-sm text-muted-foreground">{tx(x.en, x.en)}</Text>
                   </View>
                   <Text className="font-quran text-3xl" style={{ lineHeight: 64, paddingVertical: 4, writingDirection: 'rtl' }}>{x.ar}</Text>
                 </View>

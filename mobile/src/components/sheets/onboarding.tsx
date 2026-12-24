@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
 import { cn } from '@/lib/utils';
-import type { Lang } from '@/lib/i18n';
+import { LANGUAGES } from '@/lib/i18n';
 import { METHODS } from '@/lib/prayer';
 import { RECITERS } from '@/lib/quran';
 import { saveJSON } from '@/lib/storage';
@@ -34,7 +34,7 @@ function Choice({ selected, onPress, children, label }: { selected: boolean; onP
 /** First-run setup: language, reciter, prayer times and a reading goal. Every step can be skipped. */
 export function Onboarding() {
   const { setupOpen, setSetupOpen } = useUI();
-  const { settings, update, t, isRTL } = useSettings();
+  const { settings, update, t, isRTL, tx } = useSettings();
   const prayer = usePrayer();
   const habit = useHabit();
   const toast = useToast();
@@ -90,7 +90,7 @@ export function Onboarding() {
           <>
             <Text className="text-sm leading-6 text-muted-foreground">{t('onboardWelcomeText')}</Text>
             <View accessibilityRole="radiogroup" className="flex-row gap-2">
-              {([['ar', 'العربية'], ['en', 'English']] as [Lang, string][]).map(([id, label]) => (
+              {LANGUAGES.map(({ id, label }) => (
                 <Pressable key={id} onPress={() => update({ lang: id })} accessibilityRole="radio" accessibilityState={{ selected: settings.lang === id }} className={cn('h-14 flex-1 items-center justify-center rounded-2xl border-2', settings.lang === id ? 'border-primary bg-secondary' : 'border-border')}>
                   <Text className="text-lg font-medium">{label}</Text>
                 </Pressable>
@@ -104,8 +104,8 @@ export function Onboarding() {
             <Text className="text-sm text-muted-foreground">{t('onboardReciterHint')}</Text>
             <View accessibilityRole="radiogroup" className="gap-2">
               {POPULAR.map(id => RECITERS.find(r => r.id === id)).filter((r): r is NonNullable<typeof r> => !!r).map(r => (
-                <Choice key={r.id} selected={settings.reciter === r.id} onPress={() => update({ reciter: r.id })} label={isRTL ? r.ar : r.en}>
-                  <Text className={cn(isRTL && 'font-quran text-lg')}>{isRTL ? r.ar : r.en}</Text>
+                <Choice key={r.id} selected={settings.reciter === r.id} onPress={() => update({ reciter: r.id })} label={tx(r.ar, r.en)}>
+                  <Text className={cn(isRTL && 'font-quran text-lg')}>{tx(r.ar, r.en)}</Text>
                   {settings.reciter === r.id ? <Icon as={Check} className="size-5 text-primary" /> : null}
                 </Choice>
               ))}
@@ -124,7 +124,7 @@ export function Onboarding() {
             {located || prayer.loc ? (
               <View className="gap-1 rounded-2xl bg-secondary p-4">
                 <Text className="text-sm font-medium">{prayer.loc?.name ?? t('locationAutoTitle')}</Text>
-                <Text className="text-xs leading-5 text-secondary-foreground">{t('methodAutoHint')} · {methodName ? (isRTL ? methodName.ar : methodName.en) : prayer.method}</Text>
+                <Text className="text-xs leading-5 text-secondary-foreground">{t('methodAutoHint')} · {methodName ? (tx(methodName.ar, methodName.en)) : prayer.method}</Text>
               </View>
             ) : null}
           </>

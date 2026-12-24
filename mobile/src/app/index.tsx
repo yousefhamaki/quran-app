@@ -47,7 +47,7 @@ function highlight(text: string, term: string, ar: boolean) {
 
 export default function Home() {
   const router = useRouter();
-  const { t, isRTL } = useSettings();
+  const { settings, t, tx, isRTL } = useSettings();
   const { surahs, status, reload, byNumber } = useSurahs();
   const { lastRead, bookmarks } = useLibrary();
   const { records, hasAny } = useDownloads();
@@ -68,7 +68,7 @@ export default function Home() {
     () =>
       !q
         ? surahs
-        : surahs.filter(s => String(s.number) === q || normalize(s.name).includes(q) || normalize(s.englishName).includes(q) || normalize(s.englishNameTranslation).includes(q)),
+        : surahs.filter(s => String(s.number) === q || normalize(s.name).includes(q) || normalize(s.englishName).includes(q) || normalize(tx(s.englishNameTranslation, s.englishNameTranslation)).includes(q)),
     [q, surahs],
   );
   // Downloaded surahs are marked with a check on their card; this filter lists just those, however many there are.
@@ -81,7 +81,7 @@ export default function Home() {
     if (!term) return;
     setFound({ state: 'loading' });
     try {
-      setFound({ state: 'ok', term, ar: isArabic(term), data: await searchQuran(term) });
+      setFound({ state: 'ok', term, ar: isArabic(term), data: await searchQuran(term, settings.lang === 'de' ? 'de.bubenheim' : undefined) });
     } catch {
       setFound({ state: 'error' });
     }
@@ -134,7 +134,7 @@ export default function Home() {
         </Pressable>
         <Pressable onPress={() => router.push('/prayer')} accessibilityRole="button" className="h-11 flex-row items-center gap-2 rounded-full border border-border bg-card px-4 active:border-primary">
           <Icon as={Clock} className="size-4 text-primary" />
-          <Text className="text-sm">{nextPrayer ? `${t(PRAYER_KEYS[nextPrayer.name])} ${formatTime(nextPrayer.at, isRTL ? 'ar' : 'en')}` : t('todayPrayerSet')}</Text>
+          <Text className="text-sm">{nextPrayer ? `${t(PRAYER_KEYS[nextPrayer.name])} ${formatTime(nextPrayer.at, settings.lang)}` : t('todayPrayerSet')}</Text>
         </Pressable>
       </View>
 

@@ -46,7 +46,7 @@ function PlayPause({ big }: { big?: boolean }) {
 /** Floating mini player; tap it for the full controls. */
 export function PlayerBar({ lifted = false }: { /** Float above the bottom navigation. */ lifted?: boolean }) {
   const insets = useSafeAreaInsets();
-  const { settings, repeatTimes, t, isRTL } = useSettings();
+  const { settings, repeatTimes, t, tx } = useSettings();
   const { byNumber } = useSurahs();
   const { setPlayerOpen } = useUI();
   const { playing, failed, duration, time, pass, range, round, sleep, sleepLeft, gapLeft, gapTotal, gapPaused, next, previous } = usePlayer();
@@ -63,7 +63,7 @@ export function PlayerBar({ lifted = false }: { /** Float above the bottom navig
     ? t('error')
     : inGap
       ? `${t('yourTurn')} · ${gapPaused ? t('gapPausedLabel') : t('gapSeconds', { n: Math.ceil(gapLeft) })}`
-      : `${range ? `${t('rangeInfo', { from: range.from, to: range.to })} · ${range.rounds === 0 ? t('rangeRoundForever', { i: round }) : t('rangeRound', { i: round, n: range.rounds })} · ` : ''}${sleepLabel}${reciter ? (isRTL ? reciter.ar : reciter.en) : ''}${repeatLabel}`;
+      : `${range ? `${t('rangeInfo', { from: range.from, to: range.to })} · ${range.rounds === 0 ? t('rangeRoundForever', { i: round }) : t('rangeRound', { i: round, n: range.rounds })} · ` : ''}${sleepLabel}${reciter ? (tx(reciter.ar, reciter.en)) : ''}${repeatLabel}`;
 
   return (
     <View pointerEvents="box-none" style={{ bottom: lifted ? NAV_HEIGHT + insets.bottom : 0, paddingBottom: lifted ? 8 : Math.max(insets.bottom, 12) }} className="absolute inset-x-0 px-3">
@@ -102,7 +102,7 @@ export function PlayerBar({ lifted = false }: { /** Float above the bottom navig
 /** Full player controls. */
 export function PlayerSheet() {
   const { playerOpen, setPlayerOpen, setTafsir } = useUI();
-  const { settings, update, t, isRTL } = useSettings();
+  const { settings, update, t, isRTL, tx } = useSettings();
   const { byNumber } = useSurahs();
   const { pinned, others } = useOrderedReciters();
   const { playing, time, duration, range, clearRange, stop, next, previous, seek, changeReciter } = usePlayer();
@@ -122,7 +122,7 @@ export function PlayerSheet() {
       onClose={() => setPlayerOpen(false)}
       quranTitle={isRTL}
       title={`${surah ? (isRTL ? surah.name : surah.englishName) : ''}${playing.ayah > 0 ? ` · ${playing.ayah}` : ''}`}
-      description={reciter ? (isRTL ? reciter.ar : reciter.en) : ''}
+      description={reciter ? (tx(reciter.ar, reciter.en)) : ''}
     >
       <View className="gap-6 pb-4 pt-2">
         <View>
@@ -169,7 +169,7 @@ export function PlayerSheet() {
             accessibilityLabel={t('reciter')}
             className="h-12 flex-row items-center justify-between rounded-xl border border-input bg-background px-4 active:bg-accent"
           >
-            <Text numberOfLines={1} className="flex-1">{(() => { const r = [...pinned, ...others].find(x => x.id === playing.reciter); return r ? (isRTL ? r.ar : r.en) : playing.reciter; })()}</Text>
+            <Text numberOfLines={1} className="flex-1">{(() => { const r = [...pinned, ...others].find(x => x.id === playing.reciter); return r ? (tx(r.ar, r.en)) : playing.reciter; })()}</Text>
             <Icon as={ChevronDown} className="size-4 text-muted-foreground" />
           </Pressable>
         </Field>

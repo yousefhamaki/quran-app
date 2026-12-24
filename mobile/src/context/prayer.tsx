@@ -8,6 +8,7 @@ import { DEFAULT_ALERTS, IQAMA_DEFAULTS, NO_TUNE, TUNE_LIMIT, countryMethod, dis
 import { syncAdhan, type ReminderResult } from '@/lib/reminders';
 import { refreshWidgets } from '@/lib/widgets';
 import { useSettings } from '@/context/settings';
+import type { Lang } from '@/lib/i18n';
 import type { TKey } from '@/lib/i18n';
 
 interface Stored {
@@ -63,7 +64,7 @@ interface PrayerContextValue extends Stored {
   /** Look the position up again (silently, no prompt unless `ask`). */
   refreshLocation: (ask?: boolean) => Promise<void>;
   /** Ask the device for the current position. */
-  locate: (lang?: 'ar' | 'en') => Promise<LocateResult>;
+  locate: (lang?: Lang) => Promise<LocateResult>;
 }
 
 const PrayerContext = createContext<PrayerContextValue | null>(null);
@@ -129,7 +130,7 @@ export function PrayerProvider({ children }: { children: ReactNode }) {
       .catch(() => {});
   }, []);
 
-  const locate = useCallback(async (_lang?: 'ar' | 'en'): Promise<LocateResult> => {
+  const locate = useCallback(async (_lang?: Lang): Promise<LocateResult> => {
     try {
       const perm = await Location.requestForegroundPermissionsAsync();
       if (!perm.granted) { setLocationStatus('denied'); return 'denied'; }

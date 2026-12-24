@@ -22,7 +22,7 @@ const buzz = (ms: number) => { if (Platform.OS === 'android') Vibration.vibrate(
 
 export default function TasbihScreen() {
   const router = useRouter();
-  const { t, isRTL } = useSettings();
+  const { settings, t, tx } = useSettings();
   const width = useContentWidth();
   const primary = String(useCSSVariable('--color-primary') ?? '#0b5d4b');
   const track = String(useCSSVariable('--color-muted') ?? '#e5e5e5');
@@ -34,7 +34,7 @@ export default function TasbihScreen() {
   const target = targetOf(state, dhikr.id);
   const cur = countOf(state, dhikr.id);
   const today = state.days[dateString()] ?? 0;
-  const num = (n: number) => n.toLocaleString(isRTL ? 'ar' : 'en', { useGrouping: false });
+  const num = (n: number) => n.toLocaleString(settings.lang, { useGrouping: false });
 
   const onTap = () => {
     const r = tap(ref.current, dateString());
@@ -64,7 +64,7 @@ export default function TasbihScreen() {
                 accessibilityState={{ selected: on }}
                 className={cn('min-h-11 justify-center rounded-full border px-4', on ? 'border-primary bg-primary' : 'border-border bg-card')}
               >
-                <Text className={cn('text-sm', on && 'text-primary-foreground')}>{isRTL ? d.ar : d.en}</Text>
+                <Text className={cn('text-sm', on && 'text-primary-foreground')}>{tx(d.ar, d.en)}</Text>
               </Pressable>
             );
           })}
@@ -76,7 +76,7 @@ export default function TasbihScreen() {
         <Pressable
           onPress={onTap}
           accessibilityRole="button"
-          accessibilityLabel={`${isRTL ? dhikr.ar : dhikr.en}: ${num(cur.count)}`}
+          accessibilityLabel={`${tx(dhikr.ar, dhikr.en)}: ${num(cur.count)}`}
           accessibilityHint={t('tasbihTapHint')}
           className="items-center justify-center rounded-full active:opacity-80"
           style={{ width: size, height: size }}

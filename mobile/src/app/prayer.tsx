@@ -81,10 +81,10 @@ const TABS: { id: Tab; label: TKey }[] = [
 
 export default function PrayerScreen() {
   const router = useRouter();
-  const { t, isRTL, settings } = useSettings();
+  const { t, isRTL, settings, tx } = useSettings();
   const prayer = usePrayer();
   const { loc, times, next, method, madhab, adhan, adhanStatus, hijri, hijriAdjust } = prayer;
-  const locale = isRTL ? 'ar' : 'en';
+  const locale = settings.lang;
   const { tab: tabParam } = useLocalSearchParams<{ tab?: string }>();
   const [tab, setTab] = useState<Tab>(() => (TABS.some(x => x.id === tabParam) ? (tabParam as Tab) : 'now'));
   useEffect(() => { if (TABS.some(x => x.id === tabParam)) setTab(tabParam as Tab); }, [tabParam]);
@@ -119,7 +119,7 @@ export default function PrayerScreen() {
   const bearing = loc ? qiblaBearing(loc) : 0;
   const turn = heading === null ? null : turnToward(heading, bearing);
   const facing = turn !== null && Math.abs(turn) < 5;
-  const methodName = (id: string) => { const m = METHODS.find(x => x.id === id); return m ? (isRTL ? m.ar : m.en) : id; };
+  const methodName = (id: string) => { const m = METHODS.find(x => x.id === id); return m ? (tx(m.ar, m.en)) : id; };
   // One row per time of the day, like a prayer-times table: name, icon, time and a second line (iqama / ishraq).
   const rows = useMemo(() => {
     if (!loc || !times) return [];
@@ -361,7 +361,7 @@ export default function PrayerScreen() {
               <View className="flex-1">
                 <Text className="font-medium">{hijri.month === RAMADAN ? t('ramadanGreeting') : t('calendarTitle')}</Text>
                 <Text numberOfLines={1} className="text-sm text-muted-foreground">
-                  {hijri.day.toLocaleString(locale, { useGrouping: false })} {(isRTL ? HIJRI_MONTHS_AR : HIJRI_MONTHS_EN)[hijri.month - 1]} {hijri.year.toLocaleString(locale, { useGrouping: false })}
+                  {hijri.day.toLocaleString(locale, { useGrouping: false })} {tx(HIJRI_MONTHS_AR[hijri.month - 1], HIJRI_MONTHS_EN[hijri.month - 1])} {hijri.year.toLocaleString(locale, { useGrouping: false })}
                 </Text>
               </View>
               <Icon as={ArrowRight} className="size-5 text-muted-foreground rtl:rotate-180" />
@@ -394,7 +394,7 @@ export default function PrayerScreen() {
                 accessibilityState={{ selected }}
                 className={cn('min-h-12 flex-row items-center gap-3 rounded-xl px-3 active:bg-accent', selected && 'bg-accent')}
               >
-                <Text className="flex-1">{isRTL ? m.ar : m.en}</Text>
+                <Text className="flex-1">{tx(m.ar, m.en)}</Text>
                 {selected ? <Icon as={Check} className="size-4 text-primary" /> : null}
               </Pressable>
             );

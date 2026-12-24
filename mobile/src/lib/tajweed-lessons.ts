@@ -67,7 +67,7 @@ export const LESSONS: Lesson[] = [
     example: { surah: 2, ayah: 27, word: 'مِن بَعْدِ' },
   },
   {
-    id: 'ikhfa', group: 'noon', cls: 'ikhfa', ar: 'الإخفاء الحقيقي', en: 'Ikhfa (hiding)', letters: 'ت ث ج د ذ ز س ش ص ض ط ظ ف ق ك',
+    id: 'ikhfa', group: 'noon', cls: 'ikhafa', ar: 'الإخفاء الحقيقي', en: 'Ikhfa (hiding)', letters: 'ت ث ج د ذ ز س ش ص ض ط ظ ف ق ك',
     whenAr: 'نون ساكنة أو تنوين، وبعدها حرف من خمسة عشر حرفًا.',
     whenEn: 'A noon sakinah or tanween followed by one of fifteen letters.',
     howAr: 'تُنطق النون بحالة بين الإظهار والإدغام، خفيفة وبغنة مقدارها حركتان.',
@@ -76,7 +76,7 @@ export const LESSONS: Lesson[] = [
   },
   // ---- Meem sakinah
   {
-    id: 'ikhfa-shafawi', group: 'meem', cls: 'ikhfa_shafawi', ar: 'الإخفاء الشفوي', en: 'Ikhfa shafawi (labial hiding)', letters: 'ب',
+    id: 'ikhfa-shafawi', group: 'meem', cls: 'ikhafa_shafawi', ar: 'الإخفاء الشفوي', en: 'Ikhfa shafawi (labial hiding)', letters: 'ب',
     whenAr: 'ميم ساكنة وبعدها باء.',
     whenEn: 'A meem sakinah followed by ba.',
     howAr: 'تُخفى الميم عند الباء مع غنة مقدارها حركتان، وتنطبق الشفتان برفق.',
@@ -193,8 +193,8 @@ export const lessonsOf = (group: LessonGroup): Lesson[] => LESSONS.filter(l => l
 const fold = (s: string) =>
   s.toLowerCase().replace(/[ً-ٰٟۖ-ۭـ]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/\s+/g, ' ').trim();
 
-export function searchLessons(query: string): Lesson[] {
+export function searchLessons(query: string, translate: (en: string) => string = () => ''): Lesson[] {
   const q = fold(query);
   if (!q) return LESSONS;
-  return LESSONS.filter(l => [l.ar, l.en, l.whenAr, l.whenEn, l.howAr, l.howEn, l.letters ?? ''].some(x => fold(x).includes(q)));
+  return LESSONS.filter(l => [l.ar, l.en, l.whenAr, l.whenEn, l.howAr, l.howEn, l.letters ?? '', translate(l.en), translate(l.whenEn), translate(l.howEn)].some(x => fold(x).includes(q)));
 }

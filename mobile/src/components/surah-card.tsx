@@ -31,7 +31,7 @@ function NumberStar({ n }: { n: number }) {
 }
 
 export function SurahCard({ surah, onOpen }: { surah: Surah; onOpen: (surah: Surah) => void }) {
-  const { t, isRTL } = useSettings();
+  const { t, isRTL, tx } = useSettings();
   const { hasAny } = useDownloads();
   const saved = hasAny(surah.number);
 
@@ -52,7 +52,7 @@ export function SurahCard({ surah, onOpen }: { surah: Surah; onOpen: (surah: Sur
           {isRTL ? surah.name : surah.englishName}
         </Text>
         <Text numberOfLines={1} className="text-sm text-muted-foreground">
-          {isRTL ? surah.englishName : surah.englishNameTranslation} · {surah.numberOfAyahs} {t('ayahs')}
+          {isRTL ? surah.englishName : tx('', surah.englishNameTranslation)} · {surah.numberOfAyahs} {t('ayahs')}
         </Text>
       </View>
       {saved ? <Icon as={CircleCheck} className="size-5 text-primary" accessibilityLabel={t('offlineSaved')} /> : null}

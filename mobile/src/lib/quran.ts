@@ -17,6 +17,7 @@ export interface Translation {
 
 export const TRANSLATIONS: Translation[] = [
   { id: 'en.sahih', name: 'English (Sahih International)', native: 'English', dir: 'ltr' },
+  { id: 'de.bubenheim', name: 'German (Bubenheim & Elyas)', native: 'Deutsch', dir: 'ltr' },
   { id: 'ur.jalandhry', name: 'Urdu (Jalandhry)', native: 'اردو', dir: 'rtl' },
   { id: 'fr.hamidullah', name: 'French (Hamidullah)', native: 'Français', dir: 'ltr' },
   { id: 'id.indonesian', name: 'Indonesian (Ministry of Religion)', native: 'Bahasa Indonesia', dir: 'ltr' },
@@ -275,10 +276,10 @@ export interface SearchResult {
 }
 
 // Full-text search over every ayah. Arabic queries hit the diacritic-free text.
-export async function searchQuran(query: string): Promise<SearchResult> {
+export async function searchQuran(query: string, translation = 'en.sahih'): Promise<SearchResult> {
   const ar = isArabic(query);
   const q = ar ? query.replace(AR_DIACRITICS, '') : query;
-  const edition = ar ? 'quran-simple-clean' : 'en.sahih';
+  const edition = ar ? 'quran-simple-clean' : translation;
   const r = await fetch(`${BASE}/search/${encodeURIComponent(q)}/all/${edition}`);
   if (r.status === 404) return { count: 0, matches: [] }; // API answers 404 when nothing matches
   if (!r.ok) throw new Error('Search failed');

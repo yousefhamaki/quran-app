@@ -15,6 +15,7 @@ import { searchFeatures, type Feature } from '@/lib/features';
 import { annotationList, type HighlightColor } from '@/lib/study';
 import { useLibrary } from '@/context/library';
 import { usePlayer } from '@/context/player';
+import { germanOf } from '@/lib/content-de';
 import { useSettings } from '@/context/settings';
 import { useSurahs } from '@/context/surahs';
 import { useUI } from '@/context/ui';
@@ -58,7 +59,7 @@ function Group({ title, children }: { title: string; children: ReactNode }) {
 /** The hub: search every feature, then the places that were hard to reach (library, tools, settings). */
 export default function MoreScreen() {
   const router = useRouter();
-  const { t, isRTL } = useSettings();
+  const { settings, t, isRTL, tx } = useSettings();
   const { bookmarks, annotations } = useLibrary();
   const notes = useMemo(() => annotationList(annotations), [annotations]);
   const [showNotes, setShowNotes] = useState(false);
@@ -68,7 +69,7 @@ export default function MoreScreen() {
   const [query, setQuery] = useState('');
   const [showBookmarks, setShowBookmarks] = useState(false);
   const [queueOpen, setQueueOpen] = useState(false);
-  const results = useMemo(() => searchFeatures(query), [query]);
+  const results = useMemo(() => searchFeatures(query, 8, settings.lang === 'de' ? germanOf : undefined), [query, settings.lang]);
   const searching = query.trim() !== '';
   const surahName = (n: number) => { const s = byNumber(n); return s ? (isRTL ? s.name : s.englishName) : `#${n}`; };
 
@@ -112,7 +113,7 @@ export default function MoreScreen() {
           ) : (
             <View className="overflow-hidden rounded-3xl border border-border bg-card">
               {results.map((f, i) => (
-                <Row key={f.id} icon={Sparkles} title={isRTL ? f.ar : f.en} hint={isRTL ? f.hintAr : f.hintEn} onPress={() => openFeature(f)} last={i === results.length - 1} />
+                <Row key={f.id} icon={Sparkles} title={tx(f.ar, f.en)} hint={tx(f.hintAr, f.hintEn)} onPress={() => openFeature(f)} last={i === results.length - 1} />
               ))}
             </View>
           )

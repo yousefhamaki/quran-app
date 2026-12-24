@@ -34,6 +34,7 @@ export interface Feature {
 export const FEATURES: Feature[] = [
   // ---- Quran and reading
   { id: 'mushaf-view', ar: 'عرض المصحف', en: 'Mushaf view', hintAr: 'اقرأ صفحة بصفحة', hintEn: 'Read page by page', keywords: 'mushaf page pages مصحف صفحة صفحات landscape أفقي', target: { kind: 'mushafSettings' } },
+  { id: 'tajweed-mushaf', ar: 'مصحف التجويد', en: 'Tajweed Mushaf', hintAr: 'صفحات مزخرفة بأحكام التجويد الملوّنة', hintEn: 'Decorated pages with coloured tajweed rules', keywords: 'tajweed mushaf colour color decorated تجويد مصحف ملون احكام', target: { kind: 'mushafSettings' } },
   { id: 'text-size', ar: 'حجم النص', en: 'Text size', hintAr: 'كبّر أو صغّر خط الآيات', hintEn: 'Make the ayahs larger or smaller', keywords: 'font size zoom خط حجم تكبير', target: { kind: 'mushafSettings' } },
   { id: 'wide-font', ar: 'خط القرآن العريض', en: 'Wide Quran font', hintAr: 'خط عريض لعرض الآيات', hintEn: 'A wide font for the ayahs', keywords: 'font wide خط عريض', target: { kind: 'mushafSettings' } },
   { id: 'translation', ar: 'إظهار الترجمة', en: 'Show translation', hintAr: 'ترجمة معاني الآيات', hintEn: 'Show the translation under each ayah', keywords: 'translation english ترجمة', target: { kind: 'mushafSettings' } },
@@ -86,7 +87,7 @@ export const FEATURES: Feature[] = [
 
   // ---- App
   { id: 'theme', ar: 'المظهر (فاتح / داكن)', en: 'Theme (light / dark)', hintAr: 'الوضع الداكن والفاتح', hintEn: 'Light or dark mode', keywords: 'theme dark light mode night مظهر داكن فاتح ليلي', target: { kind: 'settings' } },
-  { id: 'language', ar: 'اللغة', en: 'Language', hintAr: 'العربية أو الإنجليزية', hintEn: 'Arabic or English', keywords: 'language arabic english لغة عربي إنجليزي', target: { kind: 'settings' } },
+  { id: 'language', ar: 'اللغة', en: 'Language', hintAr: 'العربية أو الإنجليزية أو الألمانية', hintEn: 'Arabic, English or German', keywords: 'language arabic english german deutsch sprache ألماني لغة عربي إنجليزي', target: { kind: 'settings' } },
   { id: 'privacy', ar: 'سياسة الخصوصية', en: 'Privacy policy', hintAr: 'بلا حساب ولا إعلانات ولا تتبع', hintEn: 'No account, no ads, no tracking', keywords: 'privacy policy data خصوصية سياسة بيانات', target: { kind: 'privacy' } },
   { id: 'setup', ar: 'دليل البدء', en: 'Setup guide', hintAr: 'اللغة والقارئ والمواقيت والهدف', hintEn: 'Language, reciter, prayer times and goal', keywords: 'setup guide onboarding welcome start إعداد دليل بدء ترحيب', target: { kind: 'setup' } },
 ];
@@ -112,15 +113,18 @@ const haystack = (f: Feature) => {
   return h;
 };
 
+/** `translate` gives a third language's text for an English one, so searching in that language works too. */
+const inLanguage = (f: Feature, translate: (en: string) => string) => normalizeQuery(`${translate(f.en)} ${translate(f.hintEn)}`);
+
 /** Features that match every word of `query`, best matches (title hits) first. */
-export function searchFeatures(query: string, limit = 8): Feature[] {
+export function searchFeatures(query: string, limit = 8, translate: (en: string) => string = () => ''): Feature[] {
   const words = normalizeQuery(query).split(/\s+/).filter(Boolean);
   if (words.length === 0) return [];
   const scored: { f: Feature; score: number }[] = [];
   for (const f of FEATURES) {
-    const h = haystack(f);
+    const h = `${haystack(f)} ${inLanguage(f, translate)}`;
     if (!words.every(w => h.includes(w))) continue;
-    const title = normalizeQuery(`${f.ar} ${f.en}`);
+    const title = normalizeQuery(`${f.ar} ${f.en} ${translate(f.en)}`);
     const score = words.reduce((sum, w) => sum + (title.includes(w) ? 3 : 1) + (title.startsWith(w) ? 1 : 0), 0);
     scored.push({ f, score });
   }

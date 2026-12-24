@@ -24,7 +24,7 @@ const HL_LABEL = { yellow: 'hlYellow', green: 'hlGreen', blue: 'hlBlue', pink: '
 /** The actions of one ayah: play with a reciter, tafsir, bookmark, record, share, highlight and note. */
 export function AyahSheet() {
   const { options, setOptions, setRecord, setTafsir } = useUI();
-  const { settings, update, t, isRTL } = useSettings();
+  const { settings, update, t, isRTL, tx } = useSettings();
   const { isBookmarked, toggleBookmark, annotationOf, setHighlight, setNote } = useLibrary();
   const [draft, setDraft] = useState('');
   const toast = useToast();
@@ -72,7 +72,7 @@ export function AyahSheet() {
             }}
           >
             <Icon as={Play} className="size-5 fill-primary-foreground text-primary-foreground" />
-            <Text className="text-base">{t('playAyahWith', { n: options.ayah, name: chosen ? (isRTL ? chosen.ar : chosen.en) : '' })}</Text>
+            <Text className="text-base">{t('playAyahWith', { n: options.ayah, name: chosen ? (tx(chosen.ar, chosen.en)) : '' })}</Text>
           </Button>
           <Button variant="ghost" className="h-11 rounded-xl" onPress={() => { const target = { surah: options.surah, ayah: options.ayah }; close(); setTafsir(target); }}>
             <Icon as={BookOpenText} className="size-5" />

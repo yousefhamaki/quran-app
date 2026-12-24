@@ -1,6 +1,7 @@
 // Run with: node --test scripts/lib.test.ts   (or: npm run test:lib)
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { readFileSync } from 'node:fs';
 import { parseTajweed, plainWords, tajweedColor, wordText } from '../src/lib/tajweed.ts';
 import { activeWordAt, estimateSegments, normalizeSegments, wordWeight } from '../src/lib/wordtiming.ts';
 import { FEATURED, HISN, allChapters, chapter, evening, morning, searchChapters } from '../src/lib/hisn.ts';
@@ -830,4 +831,67 @@ test('tajweed lessons: search by Arabic, English or letter', () => {
   assert.ok(searchLessons('iqlab').some(l => l.id === 'iqlab'));
   assert.ok(searchLessons('ghunnah').length >= 3);
   assert.equal(searchLessons('zzzzzz').length, 0);
+});
+
+// ---------------------------------------------------------------- tajweed mushaf and German
+import { GROUP_COLORS, GROUP_ORDER, RULE_GROUP, pageRows, parseWordMarkup } from '../mobile/src/lib/mushaf-tajweed.ts';
+import { bannerPath, framePaths, hexagonPath } from '../mobile/src/lib/mushaf-frame.ts';
+import { DE_CONTENT, localized } from '../mobile/src/lib/content-de.ts';
+import { FEATURES as APP_FEATURES, searchFeatures as searchAppFeatures } from '../mobile/src/lib/features.ts';
+
+const joined = (markup: string) => parseWordMarkup(markup).map(p => p.text).join('');
+
+test('tajweed mushaf: markup keeps every letter and moves a leading vowel mark to its own letter', () => {
+  // Real words from the Quran.com API (1:7, 2:3, 32:3).
+  const word = '<rule class=ham_wasl>ٱ</rule><rule class=laam_shamsiyah>ل</rule>ضّ<rule class=madda_necessary>َا</rule>ٓلّ<rule class=madda_permissible>ِي</rule>نَ';
+  assert.equal(joined(word), word.replace(/<[^>]*>/g, ''));
+  const pieces = parseWordMarkup('رَّح<rule class=madda_permissible>ِي</rule>مِ');
+  assert.deepEqual(pieces, [{ text: 'رَّحِ', group: undefined }, { text: 'ي', group: 'maddPermissible' }, { text: 'مِ', group: undefined }]);
+  assert.ok(!joined('<rule class=ham_wasl>ٱ</rule>فۡتَرَ&gt;ٮٰهُ').includes('&'));
+});
+
+test('tajweed mushaf: a class that is not a rule keeps the colour of the rule around it', () => {
+  const pieces = parseWordMarkup('ذ<rule class=madda_normal><rule class=custom-alef-maksora>ٰ</rule></rule>لِكَ');
+  assert.deepEqual(pieces.map(p => p.group), [undefined, 'maddNatural', undefined]);
+});
+
+test('tajweed mushaf: rows follow the printed lines and a surah heading comes before its first ayah', () => {
+  const w = (position: number, line_number: number, char_type_name = 'word') => ({ position, line_number, char_type_name, text_uthmani_tajweed: 'قُلۡ' });
+  const rows = pageRows({ verses: [{ verse_key: '111:5', words: [w(1, 1), w(2, 1, 'end')] }, { verse_key: '112:1', words: [w(1, 4), w(2, 5), w(3, 5, 'end')] }] });
+  assert.deepEqual(rows.map(r => (r.kind === 'surah' ? `s${r.surah}` : `${r.line}:${r.words.length}`)), ['1:2', 's112', '4:1', '5:2']);
+});
+
+test('tajweed mushaf: every group has a colour and every rule of the detailed legend a group', () => {
+  assert.deepEqual([...GROUP_ORDER].sort(), Object.keys(GROUP_COLORS).sort());
+  for (const rule of TAJWEED_RULES) assert.ok(RULE_GROUP[rule.cls], rule.cls);
+});
+
+test('mushaf frame: paths are finite at phone and tablet sizes', () => {
+  for (const [w, h, b] of [[304, 500, 18], [374, 900, 19.4], [804, 1500, 34]]) {
+    const all = [...Object.values(framePaths(w, h, b)), bannerPath(w, 50), hexagonPath(26)];
+    for (const d of all) assert.ok(d.length > 10 && !/NaN|Infinity/.test(d));
+  }
+});
+
+test('german: features, names, tajweed rules and lessons are all translated, and searching in German works', () => {
+  const english = [
+    ...APP_FEATURES.flatMap(f => [f.en, f.hintEn]),
+    ...NAMES.map(x => x.en),
+    ...TAJWEED_RULES.map(r => r.en),
+    ...GROUPS.map(g => g.en),
+    ...LESSONS.flatMap(l => [l.en, l.whenEn, l.howEn]),
+  ];
+  assert.deepEqual(english.filter(x => !DE_CONTENT[x]), []);
+  assert.equal(localized('de', 'x', 'not translated'), 'not translated');
+  assert.equal(searchAppFeatures('schlaf', 8, en => DE_CONTENT[en] ?? '')[0]?.id, 'sleep-timer');
+});
+
+test('word meanings: every entry belongs to a real ayah and carries text; the source version is kept', () => {
+  const book = JSON.parse(readFileSync(new URL('../mobile/src/lib/word-meanings.json', import.meta.url), 'utf8')) as { version: string; ayahs: Record<string, string> };
+  assert.equal(book.version, '1.0.1');
+  assert.equal(Object.keys(book.ayahs).length, 3654);
+  for (const [key, text] of Object.entries(book.ayahs)) {
+    assert.match(key, /^\d{1,3}:\d{1,3}$/);
+    assert.ok(text.trim() && !/[<>]/.test(text), key);
+  }
 });

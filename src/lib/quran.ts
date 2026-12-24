@@ -17,6 +17,7 @@ export interface Translation {
 
 export const TRANSLATIONS: Translation[] = [
   { id: 'en.sahih', name: 'English (Sahih International)', native: 'English', dir: 'ltr' },
+  { id: 'de.bubenheim', name: 'German (Bubenheim & Elyas)', native: 'Deutsch', dir: 'ltr' },
   { id: 'ur.jalandhry', name: 'Urdu (Jalandhry)', native: 'اردو', dir: 'rtl' },
   { id: 'fr.hamidullah', name: 'French (Hamidullah)', native: 'Français', dir: 'ltr' },
   { id: 'id.indonesian', name: 'Indonesian (Ministry of Religion)', native: 'Bahasa Indonesia', dir: 'ltr' },

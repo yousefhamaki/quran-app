@@ -57,7 +57,7 @@ export default function Reader() {
   const router = useRouter();
   const { id, ayah: ayahParam } = useLocalSearchParams<{ id: string; ayah?: string }>();
   const surahNumber = Number(id);
-  const { settings, mushaf, memorize, setMemorize, tajweed, wordHighlight, t, isRTL } = useSettings();
+  const { settings, mushaf, memorize, setMemorize, tajweed, wordHighlight, t, isRTL, tx } = useSettings();
   const { byNumber, status: surahsStatus } = useSurahs();
   const { isBookmarked, markRead } = useLibrary();
   const { playing, play, toggle, range } = usePlayer();
@@ -227,7 +227,7 @@ export default function Reader() {
       <AppHeader
         title={isRTL ? shown.name : shown.englishName}
         quranTitle={isRTL}
-        subtitle={`${isRTL ? shown.englishName : shown.englishNameTranslation} · ${shown.numberOfAyahs} ${t('ayahs')}`}
+        subtitle={`${isRTL ? shown.englishName : tx('', shown.englishNameTranslation)} · ${shown.numberOfAyahs} ${t('ayahs')}`}
         onBack={goBack}
       />
 

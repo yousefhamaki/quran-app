@@ -18,7 +18,7 @@ type State = { state: 'loading' | 'error' } | { state: 'ok'; text: string };
 /** Dedicated tafsir reader: pick a source with one tap, step through ayahs without closing. */
 export function TafsirSheet() {
   const { tafsir: target, setTafsir } = useUI();
-  const { settings, update, t, isRTL } = useSettings();
+  const { settings, update, t, isRTL, tx } = useSettings();
   const { byNumber } = useSurahs();
   const { ayahs } = useAyahs(target?.surah ?? null);
   const [result, setResult] = useState<State>({ state: 'loading' });
@@ -84,7 +84,7 @@ export function TafsirSheet() {
           label={t('defaultTafsir')}
           value={source.id}
           onChange={id => update({ tafsirId: id })}
-          options={TAFSIRS.map(x => ({ value: x.id, label: isRTL ? x.ar : x.en }))}
+          options={TAFSIRS.map(x => ({ value: x.id, label: tx(x.ar, x.en) }))}
         />
       </View>
 

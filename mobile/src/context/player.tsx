@@ -3,6 +3,8 @@ import { createAudioPlayer, setAudioModeAsync, type AudioPlayer, type AudioStatu
 import NetInfo from '@react-native-community/netinfo';
 import { AYAH_FALLBACK_RECITER, RECITERS, audioUrl, isSurahReciter, type Surah } from '@/lib/quran';
 import { localAudioUri, resolveNextSurah } from '@/lib/offline';
+import { localized } from '@/lib/content-de';
+import { dictionaries } from '@/lib/i18n';
 import { useSettings } from '@/context/settings';
 import { useLibrary } from '@/context/library';
 
@@ -113,8 +115,8 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     try {
       player.current?.setActiveForLockScreen(true, {
         title: `${s ? (ar ? s.name : s.englishName) : `Surah ${p.surah}`}${p.ayah > 0 ? ` · ${p.ayah}` : ''}`,
-        artist: r ? (ar ? r.ar : r.en) : '',
-        albumTitle: ar ? 'القرآن الكريم' : 'Holy Quran',
+        artist: r ? localized(settings.lang, r.ar, r.en) : '',
+        albumTitle: dictionaries[settings.lang].appName,
       });
     } catch {
       /* lock screen controls are best effort */

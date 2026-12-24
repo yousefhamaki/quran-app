@@ -21,6 +21,7 @@ const VIEWS: { id: MushafView; label: TKey; hint: TKey }[] = [
   { id: 'list', label: 'mushafViewList', hint: 'mushafViewListHint' },
   { id: 'mushaf1', label: 'mushafView1', hint: 'mushafView1Hint' },
   { id: 'mushaf2', label: 'mushafView2', hint: 'mushafView2Hint' },
+  { id: 'tajweed', label: 'mushafViewTajweed', hint: 'mushafViewTajweedHint' },
 ];
 
 const COLOR_LABELS: Record<NumberColor, TKey> = {
@@ -34,7 +35,7 @@ const COLOR_LABELS: Record<NumberColor, TKey> = {
 /** Settings that only make sense while reading the Quran: they are shown from the reader and nowhere else. */
 export function MushafSettingsSheet({ onOpenGeneral }: { onOpenGeneral: () => void }) {
   const { settingsOpen, setSettingsOpen } = useUI();
-  const { settings, update, mushaf, setMushaf, memorize, setMemorize, tajweed, setTajweed, wordHighlight, setWordHighlight, t, isRTL } = useSettings();
+  const { settings, update, mushaf, setMushaf, memorize, setMemorize, tajweed, setTajweed, wordHighlight, setWordHighlight, t, tx } = useSettings();
   const { theme } = useUniwind();
   const normalPx = DEFAULT_SETTINGS.fontSize;
   const size = textSizeOf(settings.fontSize, normalPx);
@@ -66,6 +67,8 @@ export function MushafSettingsSheet({ onOpenGeneral }: { onOpenGeneral: () => vo
           })}
         </View>
       </Section>
+
+      {mushaf.view === 'tajweed' ? <Text className="rounded-2xl bg-muted p-4 text-sm leading-6">{t('mushafTajweedLayoutNote')}</Text> : null}
 
       {/* Text size */}
       <Section title={t('mushafTextSize')}>
@@ -176,7 +179,7 @@ export function MushafSettingsSheet({ onOpenGeneral }: { onOpenGeneral: () => vo
             label={t('defaultTafsir')}
             value={settings.tafsirId}
             onChange={id => update({ tafsirId: id })}
-            options={TAFSIRS.map(x => ({ value: x.id, label: isRTL ? x.ar : x.en }))}
+            options={TAFSIRS.map(x => ({ value: x.id, label: tx(x.ar, x.en) }))}
           />
         </Field>
       </Section>

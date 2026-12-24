@@ -13,6 +13,7 @@ import { cn } from '@/lib/utils';
 import { fetchAyahText } from '@/lib/dailyayah';
 import { tajweedColor } from '@/lib/tajweed';
 import { GROUPS, lessonsOf, searchLessons, type Lesson } from '@/lib/tajweed-lessons';
+import { germanOf } from '@/lib/content-de';
 import { useSettings } from '@/context/settings';
 import { useSurahs } from '@/context/surahs';
 
@@ -41,7 +42,7 @@ function ExampleAyah({ lesson }: { lesson: Lesson }) {
 
 function LessonCard({ lesson, open, onToggle }: { lesson: Lesson; open: boolean; onToggle: () => void }) {
   const router = useRouter();
-  const { t, isRTL } = useSettings();
+  const { t, isRTL, tx } = useSettings();
   const { theme } = useUniwind();
   const { byNumber } = useSurahs();
   const color = tajweedColor(lesson.cls, theme === 'dark');
@@ -52,13 +53,13 @@ function LessonCard({ lesson, open, onToggle }: { lesson: Lesson; open: boolean;
     <View className={cn('rounded-2xl border bg-card', open ? 'border-primary/50' : 'border-border')}>
       <Pressable onPress={onToggle} accessibilityRole="button" accessibilityState={{ expanded: open }} className="min-h-14 flex-row items-center gap-3 px-4 py-3 active:bg-accent/50">
         <View className="size-4 rounded-full border border-border" style={color ? { backgroundColor: color, borderColor: color } : undefined} />
-        <Text className="flex-1 text-base font-medium">{isRTL ? lesson.ar : lesson.en}</Text>
+        <Text className="flex-1 text-base font-medium">{tx(lesson.ar, lesson.en)}</Text>
         <Icon as={ChevronDown} className={cn('size-5 text-muted-foreground', open && 'rotate-180')} />
       </Pressable>
       {open ? (
         <View className="gap-4 border-t border-border p-4">
-          <Block title={t('tajweedWhen')}><Text className="text-base leading-7">{isRTL ? lesson.whenAr : lesson.whenEn}</Text></Block>
-          <Block title={t('tajweedHow')}><Text className="text-base leading-7">{isRTL ? lesson.howAr : lesson.howEn}</Text></Block>
+          <Block title={t('tajweedWhen')}><Text className="text-base leading-7">{tx(lesson.whenAr, lesson.whenEn)}</Text></Block>
+          <Block title={t('tajweedHow')}><Text className="text-base leading-7">{tx(lesson.howAr, lesson.howEn)}</Text></Block>
           {lesson.letters ? (
             <Block title={t('tajweedLetters')}>
               <Text className="font-quran text-2xl" style={{ lineHeight: 52, paddingVertical: 4, writingDirection: 'rtl', textAlign: 'right', color }}>{lesson.letters}</Text>
@@ -80,10 +81,10 @@ function LessonCard({ lesson, open, onToggle }: { lesson: Lesson; open: boolean;
 
 export default function TajweedLessonsScreen() {
   const router = useRouter();
-  const { t, isRTL } = useSettings();
+  const { settings, t, tx } = useSettings();
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState<string | null>(null);
-  const found = useMemo(() => (query.trim() ? searchLessons(query) : null), [query]);
+  const found = useMemo(() => (query.trim() ? searchLessons(query, settings.lang === 'de' ? germanOf : undefined) : null), [query, settings.lang]);
   const toggle = (id: string) => setOpen(o => (o === id ? null : id));
 
   return (
@@ -111,7 +112,7 @@ export default function TajweedLessonsScreen() {
         ) : (
           GROUPS.map(g => (
             <View key={g.id} className="gap-2">
-              <Text accessibilityRole="header" className="px-1 pt-3 text-sm font-medium text-muted-foreground">{isRTL ? g.ar : g.en}</Text>
+              <Text accessibilityRole="header" className="px-1 pt-3 text-sm font-medium text-muted-foreground">{tx(g.ar, g.en)}</Text>
               {lessonsOf(g.id).map(l => <LessonCard key={l.id} lesson={l} open={open === l.id} onToggle={() => toggle(l.id)} />)}
             </View>
           ))

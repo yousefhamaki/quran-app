@@ -32,11 +32,11 @@ function useRefsText(refs: AyahRef[] | undefined): string | null {
 }
 
 function CategoryRow({ category, onOpen }: { category: Category; onOpen: () => void }) {
-  const { t, isRTL } = useSettings();
+  const { t, isRTL, tx } = useSettings();
   return (
     <Pressable onPress={onOpen} accessibilityRole="button" className="flex-row items-center gap-4 rounded-2xl border border-border bg-card p-4 active:border-primary">
       <View className="flex-1">
-        <Text className={cn('text-lg', isRTL && 'font-quran')} style={isRTL ? { lineHeight: 40, paddingVertical: 2 } : undefined}>{isRTL ? category.ar : category.en}</Text>
+        <Text className={cn('text-lg', isRTL && 'font-quran')} style={isRTL ? { lineHeight: 40, paddingVertical: 2 } : undefined}>{tx(category.ar, category.en)}</Text>
         <Text className="text-sm text-muted-foreground">{t('adhkarItems', { n: category.items.length })}</Text>
       </View>
       <Icon as={isRTL ? ChevronLeft : ChevronRight} className="size-5 text-muted-foreground" />
@@ -45,11 +45,11 @@ function CategoryRow({ category, onOpen }: { category: Category; onOpen: () => v
 }
 
 function Item({ item, done, onTap }: { item: Dhikr; done: number; onTap: () => void }) {
-  const { t, isRTL, settings } = useSettings();
+  const { t, settings, tx } = useSettings();
   const quran = useRefsText(item.refs);
   const finished = done >= item.count;
   const body = item.ar ?? quran;
-  const title = isRTL ? item.titleAr : item.titleEn;
+  const title = tx(item.titleAr, item.titleEn);
 
   return (
     <View className={cn('gap-3 rounded-2xl border bg-card p-4', finished ? 'border-primary/40 bg-secondary/50' : 'border-border')}>
@@ -59,8 +59,8 @@ function Item({ item, done, onTap }: { item: Dhikr; done: number; onTap: () => v
       ) : (
         <Text className="font-quran text-2xl" style={{ lineHeight: 52, paddingVertical: 6, writingDirection: 'rtl' }}>{body}</Text>
       )}
-      {settings.lang === 'en' && item.en ? <Text className="text-sm text-muted-foreground">{item.en}</Text> : null}
-      {item.note ? <Text className="rounded-xl bg-muted p-3 text-xs leading-5 text-muted-foreground">{isRTL ? item.note.ar : item.note.en}</Text> : null}
+      {settings.lang !== 'ar' && item.en ? <Text className="text-sm text-muted-foreground">{tx('', item.en)}</Text> : null}
+      {item.note ? <Text className="rounded-xl bg-muted p-3 text-xs leading-5 text-muted-foreground">{tx(item.note.ar, item.note.en)}</Text> : null}
       <Button
         variant={finished ? 'secondary' : 'default'}
         className="h-12 rounded-xl"
@@ -86,7 +86,7 @@ function useHome() {
 
 export default function AdhkarScreen() {
   const router = useRouter();
-  const { t, isRTL } = useSettings();
+  const { t, tx } = useSettings();
   const { c } = useLocalSearchParams<{ c?: string }>();
   const { daily, more } = useHome();
   const [query, setQuery] = useState('');
@@ -102,7 +102,7 @@ export default function AdhkarScreen() {
 
   return (
     <View className="flex-1 bg-background">
-      <AppHeader title={open ? (isRTL ? open.ar : open.en) : t('adhkarTitle')} onBack={goBack} />
+      <AppHeader title={open ? (tx(open.ar, open.en)) : t('adhkarTitle')} onBack={goBack} />
       <ScrollView contentContainerClassName="gap-3 px-4 pb-44 pt-5">
         {!open ? (
           <>

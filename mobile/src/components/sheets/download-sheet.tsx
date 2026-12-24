@@ -24,7 +24,7 @@ function Row({ label, value }: { label: string; value: string }) {
 /** Download one surah (text + audio for the saved reciter) for offline listening. */
 export function DownloadSheet() {
   const { download, setDownload } = useUI();
-  const { settings, t, isRTL } = useSettings();
+  const { settings, t, isRTL, tx } = useSettings();
   const { records, job, start, cancel, remove } = useDownloads();
   const { byNumber } = useSurahs();
   const surah = download ? byNumber(download) : undefined;
@@ -46,7 +46,7 @@ export function DownloadSheet() {
     >
       <View className="gap-5 pb-2">
         <View className="gap-2 rounded-2xl bg-muted p-4">
-          <Row label={t('reciter')} value={isRTL ? reciter.ar : reciter.en} />
+          <Row label={t('reciter')} value={tx(reciter.ar, reciter.en)} />
           <Row
             label={record ? t('offlineSize') : t('offlineEstimate')}
             value={record ? formatBytes(record.bytes) : `≈ ${formatBytes(estimateReciterBytes(reciter.id, surah.numberOfAyahs))}`}
