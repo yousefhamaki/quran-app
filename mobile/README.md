@@ -77,6 +77,24 @@ open ios/*.xcworkspace                     # Xcode: set your Team, then Product 
 
 Export the `.ipa` and upload it to Diawi. The bundle id is `com.Anspire.Quran` (change it in `app.json` → `ios.bundleIdentifier` / `android.package`).
 
+## Releasing a version and forcing an update
+
+The app reads `public/app-version.json` from the website when it opens and when it comes back to the front. It only works
+in versions that already contain this feature.
+
+1. Raise the version everywhere: `version` in `app.json`, `versionName` and `versionCode` in `android/app/build.gradle`, and
+   `CFBundleShortVersionString` and `CFBundleVersion` in `ios/Quran/Info.plist`.
+2. Publish the release and wait until it is **live in the store**.
+3. In `public/app-version.json` set `latest` to the new version. Older versions show a small "new version available" card.
+4. To **force** the update, also raise `min`. Everyone below `min` sees only the update screen while online.
+5. Commit and push. The change is live once Vercel has deployed; lower `min` the same way to undo it.
+
+- Android and iOS have their own values, so raise each one when its own store has the release.
+- `store` must be a `play.google.com` or `apps.apple.com` link; without a valid one that platform is never asked to update.
+- 1.1.0 and older do not contain this feature, so they cannot be reached. The first version that can is 1.2.0.
+- `npm run test:lib` (in the root folder) fails if `min` is higher than `latest`, or `latest` is higher than the version in `app.json`.
+- Keep `https://quran-app-a.vercel.app/app-version.json` online: published versions keep reading that address.
+
 ## Implementation notes
 
 - **Audio:** `expo-audio` with background playback and lock-screen controls (`shouldPlayInBackground`, `setActiveForLockScreen`).

@@ -1,0 +1,12 @@
+{
+  "android": {
+    "min": "1.0.0",
+    "latest": "1.1.0",
+    "store": "https://play.google.com/store/apps/details?id=com.Anspire.Quran"
+  },
+  "ios": {
+    "min": "1.0.0",
+    "latest": "1.1.0",
+    "store": "https://apps.apple.com/app/id6850169012"
+  }
+}

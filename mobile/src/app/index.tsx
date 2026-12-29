@@ -5,6 +5,7 @@ import { ArrowDownToLine, ArrowRight, BookOpen, Clock, Flame, Search, X } from '
 import { QueueSheet } from '@/components/sheets/queue-sheet';
 import { formatBytes } from '@/lib/offline';
 import { AppHeader } from '@/components/app-header';
+import { UpdateCard } from '@/components/update-card';
 import { SurahCard } from '@/components/surah-card';
 import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
@@ -117,6 +118,8 @@ export default function Home() {
         </View>
         <Icon as={ArrowRight} className="size-5 text-primary-foreground rtl:rotate-180" />
       </Pressable>
+
+      <UpdateCard />
 
       {!online && (
         <View accessibilityRole="alert" className="rounded-2xl bg-secondary p-3.5">

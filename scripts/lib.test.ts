@@ -835,6 +835,7 @@ test('tajweed lessons: search by Arabic, English or letter', () => {
 
 // ---------------------------------------------------------------- tajweed mushaf and German
 import { GROUP_COLORS, GROUP_ORDER, RULE_GROUP, pageRows, parseWordMarkup } from '../mobile/src/lib/mushaf-tajweed.ts';
+import { compareVersions, decideUpdate } from '../mobile/src/lib/app-version.ts';
 import { bannerPath, framePaths, hexagonPath } from '../mobile/src/lib/mushaf-frame.ts';
 import { DE_CONTENT, localized } from '../mobile/src/lib/content-de.ts';
 import { FEATURES as APP_FEATURES, searchFeatures as searchAppFeatures } from '../mobile/src/lib/features.ts';
@@ -894,4 +895,51 @@ test('word meanings: every entry belongs to a real ayah and carries text; the so
     assert.match(key, /^\d{1,3}:\d{1,3}$/);
     assert.ok(text.trim() && !/[<>]/.test(text), key);
   }
+});
+
+// ---------------------------------------------------------------- app update
+const PLAY = 'https://play.google.com/store/apps/details?id=com.Anspire.Quran';
+const APPLE = 'https://apps.apple.com/app/id1';
+
+test('app update: versions are compared as numbers', () => {
+  assert.ok(compareVersions('1.10.0', '1.9.0') > 0);
+  assert.equal(compareVersions('1.0', '1.0.0'), 0);
+  assert.ok(compareVersions('1.0.9', '1.1') < 0);
+});
+
+test('app update: below the minimum is required, below the latest is optional, and platforms are independent', () => {
+  const file = { android: { min: '1.2.0', latest: '1.3.0', store: PLAY }, ios: { min: '1.0.0', latest: '1.0.0', store: APPLE } };
+  assert.deepEqual(decideUpdate(file, 'android', '1.1.9'), { state: 'required', latest: '1.3.0', store: PLAY });
+  assert.deepEqual(decideUpdate(file, 'android', '1.2.0'), { state: 'available', latest: '1.3.0', store: PLAY });
+  assert.equal(decideUpdate(file, 'android', '1.3.0').state, 'none');
+  assert.equal(decideUpdate(file, 'android', '2.0.0').state, 'none');
+  assert.equal(decideUpdate(file, 'ios', '1.1.9').state, 'none');
+  assert.equal(decideUpdate(file, 'web', '0.1.0').state, 'none');
+});
+
+test('app update: a broken file, an unknown version or a missing store link blocks nobody', () => {
+  const entry = (e: unknown) => decideUpdate({ android: e }, 'android', '1.0.0').state;
+  for (const file of [null, undefined, 'text', 5, [], {}]) assert.equal(decideUpdate(file, 'android', '1.0.0').state, 'none');
+  for (const e of [null, 'x', { min: '2.0.0' }, { min: 2, store: PLAY }, { min: 'v2', store: PLAY }, { min: '', latest: '', store: PLAY }]) assert.equal(entry(e), 'none');
+  for (const store of ['', 'http://play.google.com/x', 'https://example.com/', 'https://play.google.com.example.com/']) assert.equal(entry({ min: '2.0.0', store }), 'none');
+  assert.equal(decideUpdate({ android: { min: '2.0.0', store: PLAY } }, 'android', null).state, 'none');
+});
+
+test('app update: the file on the website is valid, and never demands a version newer than the latest one', () => {
+  const read = (path: string) => JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8'));
+  const file = read('../public/app-version.json') as Record<string, { min: string; latest: string; store: string }>;
+  const app = read('../mobile/app.json') as { expo: { version: string } };
+  for (const platform of ['android', 'ios']) {
+    const { min, latest, store } = file[platform];
+    for (const v of [min, latest]) assert.match(v, /^\d+\.\d+\.\d+$/);
+    assert.ok(compareVersions(min, latest) <= 0, `${platform}: min is newer than latest`);
+    assert.ok(compareVersions(latest, app.expo.version) <= 0, `${platform}: latest is newer than the app itself`);
+    if (store) assert.equal(decideUpdate({ [platform]: { min: '9.0.0', latest: '9.0.0', store } }, platform, '1.0.0').state, 'required');
+  }
+  assert.ok(file.android.store.endsWith('id=com.Anspire.Quran'));
+  assert.ok(file.ios.store.endsWith('/id6850169012'));
+  // The check compares against the native version, so the native projects must carry the same version as app.json.
+  const text = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8');
+  assert.equal(text('../mobile/android/app/build.gradle').match(/versionName "([^"]+)"/)?.[1], app.expo.version);
+  assert.equal(text('../mobile/ios/Quran/Info.plist').match(/CFBundleShortVersionString<\/key>\s*<string>([^<]+)/)?.[1], app.expo.version);
 });

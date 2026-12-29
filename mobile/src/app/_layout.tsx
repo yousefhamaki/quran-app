@@ -22,6 +22,8 @@ import { BottomNav, NAV_HEIGHT, useShowNav } from '@/components/bottom-nav';
 import { PlayerBar, PlayerSheet } from '@/components/player';
 import { Onboarding } from '@/components/sheets/onboarding';
 import { AlarmRinging } from '@/components/sheets/alarm-ringing';
+import { UpdateRequired } from '@/components/update-required';
+import { useAppUpdate, useAppUpdateCheck } from '@/hooks/use-app-update';
 import { MAX_CONTENT_WIDTH, useIsTablet } from '@/lib/layout';
 import { AyahSheet } from '@/components/sheets/ayah-sheet';
 import { DownloadSheet } from '@/components/sheets/download-sheet';
@@ -98,6 +100,20 @@ function Shell() {
   const { isRTL } = useSettings();
   const showNav = useShowNav();
   const { theme } = useUniwind();
+  const update = useAppUpdate();
+  useAppUpdateCheck();
+  // Too old: the update screen takes the place of every screen and sheet. Prayer alerts and a ringing alarm still work.
+  if (update.state === 'required') {
+    return (
+      <LayoutDirection rtl={isRTL}>
+        <View className="flex-1 bg-background">
+          <StatusBar style={theme === 'dark' ? 'light' : 'dark'} />
+          <UpdateRequired store={update.store} />
+          <AlarmRinging />
+        </View>
+      </LayoutDirection>
+    );
+  }
   return (
     <LayoutDirection rtl={isRTL}>
       <View className="flex-1 items-center bg-background">
