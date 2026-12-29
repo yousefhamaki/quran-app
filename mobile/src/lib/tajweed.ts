@@ -33,7 +33,9 @@ function addText(words: Word[], text: string, cls?: string) {
 export function parseTajweed(markup: string): Word[] {
   const words: Word[] = [[]];
   const open: string[] = [];
-  for (const match of markup.matchAll(TOKEN)) {
+  // This source writes the small dagger alef as U+0672, which fonts draw as an alef with a hamza (ذَٲلِكَ). In all 1561
+  // places the standard Uthmani text has the dagger alef itself (ذَٰلِكَ).
+  for (const match of markup.replaceAll('\u0672', '\u0670').matchAll(TOKEN)) {
     if (match[1] !== undefined) open.push(match[1]);
     else if (match[0] === '</tajweed>') open.pop();
     else if (match[2] !== undefined) addText(words, match[2], open[open.length - 1]);

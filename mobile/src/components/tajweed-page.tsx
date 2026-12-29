@@ -10,6 +10,7 @@ import type { TKey } from '@/lib/i18n';
 import { bannerPath, framePaths, hexagonPath } from '@/lib/mushaf-frame';
 import { NUMBER_COLORS } from '@/lib/mushaf-prefs';
 import { GROUP_COLORS, GROUP_ORDER, pageRows, pageUrl, pieceText, type ApiPage, type PageRow, type PageWord, type TajweedGroup } from '@/lib/mushaf-tajweed';
+import { connectPieces } from '@/lib/arabic-join';
 import { cachedJson } from '@/lib/offline';
 import { useSettings } from '@/context/settings';
 import { useSurahs } from '@/context/surahs';
@@ -33,7 +34,10 @@ const widest = new Map<string, number>();
 const MAX_SIZE = 38;
 /** Row height per pixel of text size, and the taller box each word is drawn in so high and low marks are never cut. */
 const rowPitch = (wide: boolean) => (wide ? 2.2 : 2.05);
-const WORD_BOX = 2.7;
+const WORD_BOX = 3.5;
+/** Space beside each word, and the wider part of it that only keeps Android from cutting letters at the edge of the box. */
+const WORD_GAP = 0.09;
+const WORD_EDGE = 0.45;
 /**
  * A line at least this full is stretched to both margins, like in print; a shorter one is centred. The last line of a
  * surah and the lines of the two opening pages are only stretched when they are nearly full anyway.
@@ -48,6 +52,12 @@ const PAPER = {
   dark: { page: '#101a16', band: '#0d2f37', edge: '#081f25', vine: '#a98a45', leaf: '#4c8567', flower: '#b8707b', bud: '#6794ae', centre: '#e6d6a5', star: '#7f2b38', rule: '#b3485a', gold: '#b08f45', ink: '#eaf1ec', banner: '#164a3d', bannerText: '#f5e9c4', marker: '#24301f' },
 };
 type Paper = (typeof PAPER)['light'];
+
+/** Android needs help to keep the letters of a word connected where the colour changes. */
+const coloured = (w: PageWord) => {
+  const pieces = w.pieces.map(p => ({ text: p.text, color: p.group }));
+  return Platform.OS === 'android' ? connectPieces(pieces) : pieces;
+};
 
 const arabicNumber = (n: number) => n.toLocaleString('ar-EG', { useGrouping: false });
 
@@ -113,11 +123,11 @@ function SurahBanner({ number, width, paper, size }: { number: number; width: nu
           <Path d={bannerPath(width, height, 4.5)} fill="none" stroke={paper.vine} strokeWidth={0.8} />
         </Svg>
         <Medallion label={t('mushafSurahOrder')} value={number} paper={paper} size={height * 0.84} />
-        <Text allowFontScaling={false} numberOfLines={1} className="font-quran" style={{ flex: 1, textAlign: 'center', fontSize: height * 0.42, lineHeight: height * 0.96, color: paper.bannerText, writingDirection: 'rtl' }}>{s?.name ?? ''}</Text>
+        <Text allowFontScaling={false} numberOfLines={1} className="font-quran" style={{ flex: 1, textAlign: 'center', fontSize: height * 0.42, lineHeight: height * 1.4, marginVertical: -height * 0.22, color: paper.bannerText, writingDirection: 'rtl' }}>{s?.name ?? ''}</Text>
         <Medallion label={t('ayahs')} value={s?.numberOfAyahs ?? 0} paper={paper} size={height * 0.84} />
       </View>
       {number !== 1 && number !== 9 ? (
-        <Text allowFontScaling={false} className="font-quran" accessibilityLabel={t('bismillah')} style={{ fontSize: size, lineHeight: size * 2.2, color: paper.ink, writingDirection: 'rtl' }}>
+        <Text allowFontScaling={false} className="font-quran" accessibilityLabel={t('bismillah')} style={{ fontSize: size, lineHeight: size * 3.2, marginVertical: -size * 0.5, paddingHorizontal: size * WORD_EDGE, color: paper.ink, writingDirection: 'rtl' }}>
           بِسْمِ <Text className="font-quran" style={{ color: ALLAH_COLOR[paper === PAPER.dark ? 'dark' : 'light'] }}>ٱللَّهِ</Text> ٱلرَّحْمَٰنِ ٱلرَّحِيمِ
         </Text>
       ) : null}
@@ -208,29 +218,29 @@ export function TajweedPage({ page, width, background, hidden, hasNote, onPick, 
     }
     const allah = isAllahWord(pieceText(w));
     return (
+      // The background is on the word's own space: the text box is larger and overlaps its neighbours.
+      <View key={i} style={{ flexShrink: 0, ...(concealed ? { borderBottomWidth: 1.5, borderBottomColor: paper.gold } : null), ...bg }}>
       <Text
-        key={i}
         allowFontScaling={false}
         className="font-quran"
         onPress={() => onPick(w.surah, w.ayah)}
         onLongPress={() => onExplain(w.surah, w.ayah)}
         aria-hidden={concealed || undefined}
         style={{
-          flexShrink: 0,
           fontSize: px,
           lineHeight: px * WORD_BOX,
           marginVertical: (px * (rowPitch(mushaf.wide) - WORD_BOX)) / 2,
-          paddingHorizontal: px * 0.09,
+          paddingHorizontal: px * WORD_EDGE,
+          marginHorizontal: px * (WORD_GAP - WORD_EDGE),
           writingDirection: 'rtl',
           color: concealed ? 'transparent' : allah ? ALLAH_COLOR[mode] : paper.ink,
-          ...(concealed ? { borderBottomWidth: 1.5, borderBottomColor: paper.gold } : null),
-          ...bg,
         }}
       >
         {concealed || allah
           ? pieceText(w)
-          : w.pieces.map((p, j) => (p.group ? <Text key={j} className="font-quran" style={{ color: GROUP_COLORS[p.group][mode] }}>{p.text}</Text> : p.text))}
+          : coloured(w).map((p, j) => (p.color ? <Text key={j} className="font-quran" style={{ color: GROUP_COLORS[p.color][mode] }}>{p.text}</Text> : p.text))}
       </Text>
+      </View>
     );
   };
 

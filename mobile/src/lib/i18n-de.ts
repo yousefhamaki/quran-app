@@ -158,7 +158,7 @@ export const de: Dictionary = {
   navPrayer: 'Gebet',
   navMemorize: 'Lernen',
   moreHeading: 'Mehr',
-  todayStreak: '{n} Tage in Folge',
+  todayStreak: 'Tage in Folge: {n}',
   todayStart: 'Beginne deine Serie',
   todayPrayerSet: 'Gebetszeiten einrichten',
   adhanBody: 'Es ist Zeit für {name}',

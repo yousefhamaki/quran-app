@@ -156,7 +156,7 @@ export function PrayerProvider({ children }: { children: ReactNode }) {
       if (!perm.granted && ask && perm.canAskAgain) perm = await Location.requestForegroundPermissionsAsync();
       setLocationStatus(perm.granted ? 'granted' : perm.canAskAgain ? 'unknown' : 'denied');
       if (!perm.granted) return;
-      const pos = (await Location.getLastKnownPositionAsync()) ?? (await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }));
+      const pos = (await Location.getLastKnownPositionAsync()) ?? (await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced, mayShowUserSettingsDialog: false }));
       if (!pos) return;
       const { latitude: lat, longitude: lng } = pos.coords;
       let moved = false;

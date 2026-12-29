@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { FlatList, Pressable, View, type ViewToken } from 'react-native';
+import { FlatList, Pressable, View, type ViewToken, Platform } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ArrowDownToLine, Bookmark, BookOpenText, Brain, CircleCheck, Eye, EyeOff, MoreHorizontal, Play, Repeat, Volume2 } from 'lucide-react-native';
 import { AppHeader } from '@/components/app-header';
@@ -189,7 +189,7 @@ export default function Reader() {
   const toolbar = (
     <View className="gap-3 pb-2 pt-2">
       {hasBasmala && (
-        <Text className="font-quran text-center text-3xl text-gold-foreground" style={{ lineHeight: 52, paddingVertical: 6 }} accessibilityLabel={t('bismillah')}>
+        <Text className="font-quran text-center text-3xl text-gold-foreground" style={{ lineHeight: 88, marginVertical: -12 }} accessibilityLabel={t('bismillah')}>
           <AllahText text="بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ" />
         </Text>
       )}
@@ -297,7 +297,7 @@ export default function Reader() {
                 <View className="items-center gap-2 pb-2 pt-10">
                   <Text className="font-quran text-4xl text-gold-foreground" style={{ lineHeight: 72, paddingVertical: 6 }}>{s ? (isRTL ? s.name : s.englishName) : `#${item.surah}`}</Text>
                   {item.surah !== 9 && (
-                    <Text className="font-quran text-center text-2xl" style={{ lineHeight: 52, paddingVertical: 4 }} accessibilityLabel={t('bismillah')}>
+                    <Text className="font-quran text-center text-2xl" style={{ lineHeight: 72, marginVertical: -6 }} accessibilityLabel={t('bismillah')}>
                       <AllahText text="بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ" />
                     </Text>
                   )}
@@ -335,7 +335,8 @@ export default function Reader() {
                         fontSize: size,
                         // This Quran font is tall (long tails and stacked marks): a tighter line height clips the
                         // letters at the bottom of each ayah and makes lines overlap, most visibly at the big sizes.
-                        lineHeight: size * 2.05,
+                        // Android also cuts the marks under the last line, so phones get a little more.
+                        lineHeight: size * (Platform.OS === 'web' ? 2.05 : 2.2),
                         paddingTop: size * 0.1,
                         paddingBottom: size * 0.3,
                         textAlign: 'right',

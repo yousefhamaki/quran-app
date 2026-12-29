@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
+import { Platform } from 'react-native';
 import { useCSSVariable, useUniwind } from 'uniwind';
 import { Text } from '@/components/ui/text';
 import { fetchWordSegments } from '@/lib/quran';
+import { connectPieces } from '@/lib/arabic-join';
 import { ALLAH_COLOR, isAllahWord } from '@/lib/allah';
 import { tajweedColor, wordText, type Word } from '@/lib/tajweed';
 import { activeWordAt, estimateSegments, type WordSegment } from '@/lib/wordtiming';
@@ -84,7 +86,8 @@ function joinChunks(word: Word): Word {
     if (last && last.cls === chunk.cls) out[out.length - 1] = { ...last, text: last.text + chunk.text };
     else out.push(chunk);
   }
-  return out;
+  // Android draws each piece on its own, so its letters need help to stay connected.
+  return Platform.OS === 'android' ? connectPieces(out.map(c => ({ text: c.text, color: c.cls }))).map(c => ({ text: c.text, cls: c.color })) : out;
 }
 
 /**
@@ -108,8 +111,8 @@ export function AyahWords({ words, active, surah, ayah }: Props) {
         const allah = isAllahWord(wordText(word));
         return (
         <Text key={i} className="font-quran" onPress={() => setWord({ surah, ayah, index: i })} accessibilityRole="button" style={{ ...(i === index ? { backgroundColor: highlight } : null), ...(allah ? { color: allahColor } : null) }}>
-          {/* Separate pieces of text cannot join as Arabic letters, so a word is only split where the colour changes
-              (and not at all without tajweed colours): that keeps the letters connected and the word unbreakable. */}
+          {/* A word is only split where the colour changes (and not at all without tajweed colours), which keeps its
+              letters connected and the word unbreakable; joinChunks takes care of the cuts themselves. */}
           {tajweed
             ? joinChunks(word).map((chunk, j) => (
                 <Text key={j} className="font-quran" style={allah ? { color: allahColor } : chunk.cls ? { color: tajweedColor(chunk.cls, dark) } : undefined}>

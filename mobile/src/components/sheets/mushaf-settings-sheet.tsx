@@ -85,7 +85,7 @@ export function MushafSettingsSheet({ onOpenGeneral }: { onOpenGeneral: () => vo
             </Pressable>
           ))}
         </View>
-        <Text className="mt-3 rounded-2xl border border-border bg-card px-4 py-3 text-center font-quran" style={{ fontSize: settings.fontSize, lineHeight: settings.fontSize * 2, writingDirection: 'rtl' }}>بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</Text>
+        <Text className="mt-3 rounded-2xl border border-border bg-card px-4 py-3 text-center font-quran" style={{ fontSize: settings.fontSize, lineHeight: settings.fontSize * 2.9, writingDirection: 'rtl' }}>بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</Text>
       </Section>
 
       {/* Alignment */}
@@ -156,7 +156,7 @@ export function MushafSettingsSheet({ onOpenGeneral }: { onOpenGeneral: () => vo
       <View className="gap-2 rounded-2xl bg-muted p-4">
         <SwitchRow label={t('mushafWide')} hint={t('mushafWideHint')} checked={mushaf.wide} onChange={v => setMushaf({ wide: v })} />
         <View className="border-t border-border pt-3">
-          <Text className="font-quran text-center text-2xl" style={{ lineHeight: 52, paddingVertical: 4, writingDirection: 'rtl' }}>بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</Text>
+          <Text className="font-quran text-center text-2xl" style={{ lineHeight: 72, marginVertical: -6, writingDirection: 'rtl' }}>بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</Text>
         </View>
       </View>
 

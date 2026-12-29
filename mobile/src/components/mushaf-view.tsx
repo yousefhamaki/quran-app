@@ -95,7 +95,7 @@ function SurahHeader({ number }: { number: number }) {
         <Text className="font-quran text-3xl text-gold-foreground" style={{ lineHeight: 76, paddingVertical: 8 }}>{name}</Text>
       )}
       {number !== 1 && number !== 9 ? (
-        <Text className="font-quran py-2 text-2xl" accessibilityLabel={t('bismillah')} style={{ lineHeight: 52, paddingVertical: 4 }}><AllahText text="بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ" /></Text>
+        <Text className="font-quran text-2xl" accessibilityLabel={t('bismillah')} style={{ lineHeight: 72, marginVertical: -6 }}><AllahText text="بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ" /></Text>
       ) : null}
     </View>
   );

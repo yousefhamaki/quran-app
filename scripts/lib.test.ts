@@ -835,6 +835,7 @@ test('tajweed lessons: search by Arabic, English or letter', () => {
 
 // ---------------------------------------------------------------- tajweed mushaf and German
 import { GROUP_COLORS, GROUP_ORDER, RULE_GROUP, pageRows, parseWordMarkup } from '../mobile/src/lib/mushaf-tajweed.ts';
+import { connectPieces } from '../mobile/src/lib/arabic-join.ts';
 import { compareVersions, decideUpdate } from '../mobile/src/lib/app-version.ts';
 import { bannerPath, framePaths, hexagonPath } from '../mobile/src/lib/mushaf-frame.ts';
 import { DE_CONTENT, localized } from '../mobile/src/lib/content-de.ts';
@@ -942,4 +943,27 @@ test('app update: the file on the website is valid, and never demands a version 
   const text = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8');
   assert.equal(text('../mobile/android/app/build.gradle').match(/versionName "([^"]+)"/)?.[1], app.expo.version);
   assert.equal(text('../mobile/ios/Quran/Info.plist').match(/CFBundleShortVersionString<\/key>\s*<string>([^<]+)/)?.[1], app.expo.version);
+});
+
+// ---------------------------------------------------------------- connected letters on Android
+test('arabic join: a joiner is added only where two connecting letters are cut, and the text is unchanged', () => {
+  const Z = '\u200d';
+  const cut = (pieces: [string, string?][]) => connectPieces(pieces.map(([text, color]) => ({ text, color }))).map(p => [p.text, p.color]);
+  assert.deepEqual(cut([['يُ'], ['نفِ', 'g'], ['قُ'], ['و', 'm'], ['نَ']]), [['يُ' + Z, undefined], [Z + 'نفِ' + Z, 'g'], [Z + 'قُ' + Z, undefined], [Z + 'و', 'm'], ['نَ', undefined]]);
+  assert.deepEqual(cut([['هُ'], ['دًى', 'i']]), [['هُ' + Z, undefined], [Z + 'دًى', 'i']]);
+  assert.deepEqual(cut([['إِحۡدَ'], ['ٮٰ', 'm'], ['هُ']]), [['إِحۡدَ', undefined], ['ٮٰ' + Z, 'm'], [Z + 'هُ', undefined]]);
+  // Lam-alef is one shape and gets one colour.
+  assert.deepEqual(cut([['بِلَ'], ['آ', 'm']]), [['بِ' + Z, undefined], [Z + 'لَآ', 'm']]);
+  // A coloured small alef stays coloured after a letter that does not connect, and joins its letter otherwise.
+  assert.deepEqual(cut([['ذَ'], ['ٰ', 'm'], ['لِكَ']]), [['ذَ', undefined], ['ٰ', 'm'], ['لِكَ', undefined]]);
+  assert.deepEqual(cut([['مَ'], ['ٰ', 'm'], ['لِكِ']]), [['مَٰلِكِ', undefined]]);
+  const word = '<rule class=ham_wasl>ٱ</rule><rule class=laam_shamsiyah>ل</rule>ضّ<rule class=madda_necessary>َا</rule>ٓلّ<rule class=madda_permissible>ِي</rule>نَ';
+  const pieces = parseWordMarkup(word).map(p => ({ text: p.text, color: p.group }));
+  assert.equal(connectPieces(pieces).map(p => p.text).join('').replaceAll(Z, ''), joined(word));
+});
+
+test('parseTajweed writes the dagger alef as the standard Uthmani text does', () => {
+  // 2:2 as Quran.com sends it.
+  const [word] = parseTajweed('ذ<tajweed class=madda_normal>\u064e\u0672</tajweed>لِكَ');
+  assert.equal(wordText(word), 'ذَٰلِكَ');
 });
